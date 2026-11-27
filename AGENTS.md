@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application structure
+- Keep credit calculations and import normalization in a browser-safe domain module with concrete tests, so views and reports use the same business rules.
+- Keep private data reads behind the managed authenticated route gate and authenticated server functions; enforce writes and atomic report/import operations in PostgreSQL with RLS.
+- Keep all visual styling in semantic global tokens and reusable UI controls, so the single-page workspace stays consistent.
