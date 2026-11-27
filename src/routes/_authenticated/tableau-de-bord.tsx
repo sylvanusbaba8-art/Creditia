@@ -86,7 +86,7 @@ function TableauDeBord() {
     const montant_valide = valide ?? d.montant_valide;
     if (!montantValideOk(statut, d.montant_demande, montant_valide)) { setAttente({ d, statut }); return; }
     const { error } = await supabase.from("dossiers").update({ statut, montant_valide }).eq("id", d.id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success(`Déplacé vers « ${statut} »`);
     await refresh();
   }
@@ -97,7 +97,7 @@ function TableauDeBord() {
     onMove: changerStatut,
     onReport: async (d) => {
       const { error } = await supabase.rpc("reporter_dossier", { p_id: d.id });
-      if (error) return toast.error(error.message);
+      if (error) { toast.error(error.message); return; }
       toast.success(`${d.prenom} ${d.nom} reporté au mois suivant`);
       await refresh();
     },
@@ -105,9 +105,9 @@ function TableauDeBord() {
 
   async function enregistrerObjectif(v: string) {
     const n = Number(v);
-    if (!(n > 0)) return toast.error("L’objectif doit être supérieur à 0.");
+    if (!(n > 0)) { toast.error("L’objectif doit être supérieur à 0."); return; }
     const { error } = await supabase.from("objectifs").upsert({ mois, montant_objectif: n });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Objectif enregistré");
     await refresh();
   }
