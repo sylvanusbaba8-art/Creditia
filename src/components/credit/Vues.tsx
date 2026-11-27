@@ -1,0 +1,127 @@
+import { useState, type DragEvent } from "react";
+import { ArrowRightCircle, Pencil, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { STATUTS, formatFCFA, libelleMois, montantPertinent, peutReporter, type Dossier } from "@/lib/credit";
+import { cn } from "@/lib/utils";
+
+export type Actions = {
+  onEdit: (d: Dossier) => void;
+  onDelete: (d: Dossier) => void;
+  onReport: (d: Dossier) => void;
+  onMove: (d: Dossier, statut: string) => void;
+};
+
+export const STATUT_TONE = ["bg-status-1", "bg-status-2", "bg-status-3", "bg-status-4", "bg-status-5"];
+export const tone = (s: string) => STATUT_TONE[STATUTS.indexOf(s as (typeof STATUTS)[number])] ?? "bg-muted";
+
+function BoutonsActions({ d, a }: { d: Dossier; a: Actions }) {
+  return (
+    <div className="flex items-center gap-1">
+      <Button size="icon" variant="ghost" aria-label={`Modifier ${d.prenom} ${d.nom}`} onClick={() => a.onEdit(d)}><Pencil /></Button>
+      <Button size="icon" variant="ghost" aria-label={`Supprimer ${d.prenom} ${d.nom}`} onClick={() => a.onDelete(d)}><Trash2 /></Button>
+      {peutReporter(d) && (
+        <Button size="sm" variant="outline" onClick={() => a.onReport(d)}><ArrowRightCircle />Reporter</Button>
+      )}
+    </div>
+  );
+}
+
+function Carte({ d, a }: { d: Dossier; a: Actions }) {
+  return (
+    <article
+      draggable
+      onDragStart={(e) => e.dataTransfer.setData("text/plain", d.id)}
+      className="cursor-grab space-y-2 rounded-xl border bg-card p-3 shadow-card active:cursor-grabbing"
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="truncate font-medium">{d.prenom} {d.nom}</p>
+          <p className="text-xs text-muted-foreground">{d.telephone}</p>
+        </div>
+        {d.est_reporte && <Badge variant="secondary">Reporté</Badge>}
+      </div>
+      <p className="text-sm text-muted-foreground">{d.objet}</p>
+      <p className="tabular text-sm">{formatFCFA(montantPertinent(d))}</p>
+      <Select value={d.statut} onValueChange={(s) => a.onMove(d, s)}>
+        <SelectTrigger className="h-8 text-xs" aria-label="Déplacer vers"><SelectValue /></SelectTrigger>
+        <SelectContent>{STATUTS.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
+      </Select>
+      <BoutonsActions d={d} a={a} />
+    </article>
+  );
+}
+
+export function Kanban({ dossiers, a }: { dossiers: Dossier[]; a: Actions }) {
+  const [onglet, setOnglet] = useState<string>(STATUTS[0]);
+  const [survol, setSurvol] = useState<string | null>(null);
+  const drop = (s: string) => (e: DragEvent) => {
+    e.preventDefault(); setSurvol(null);
+    const d = dossiers.find((x) => x.id === e.dataTransfer.getData("text/plain"));
+    if (d && d.statut !== s) a.onMove(d, s);
+  };
+  return (
+    <div>
+      <div className="mb-3 flex gap-2 overflow-x-auto pb-1 lg:hidden" role="tablist">
+        {STATUTS.map((s) => (
+          <button key={s} role="tab" aria-selected={onglet === s} onClick={() => setOnglet(s)}
+            className={cn("shrink-0 rounded-full border px-3 py-1.5 text-xs", onglet === s ? "border-primary bg-primary text-primary-foreground" : "text-muted-foreground")}>
+            {s} ({dossiers.filter((d) => d.statut === s).length})
+          </button>
+        ))}
+      </div>
+      <div className="grid gap-3 lg:grid-cols-5">
+        {STATUTS.map((s) => {
+          const liste = dossiers.filter((d) => d.statut === s);
+          return (
+            <section key={s} onDragOver={(e) => { e.preventDefault(); setSurvol(s); }} onDragLeave={() => setSurvol(null)} onDrop={drop(s)}
+              className={cn("min-h-40 rounded-2xl border bg-muted/40 p-2", onglet === s ? "block" : "hidden lg:block", survol === s && "border-primary")}>
+              <header className="mb-2 flex items-center gap-2 px-1">
+                <span className={cn("size-2.5 rounded-full", tone(s))} />
+                <h3 className="text-sm font-semibold">{s}</h3>
+                <span className="ml-auto text-xs text-muted-foreground">{liste.length}</span>
+              </header>
+              <div className="space-y-2">
+                {liste.map((d) => <Carte key={d.id} d={d} a={a} />)}
+                {!liste.length && <p className="px-1 py-6 text-center text-xs text-muted-foreground">Aucun dossier</p>}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export function Tableau({ dossiers, a, actions = true }: { dossiers: Dossier[]; a?: Actions; actions?: boolean }) {
+  return (
+    <div className="overflow-x-auto rounded-2xl border bg-card">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Client</TableHead><TableHead>Téléphone</TableHead><TableHead>Objet</TableHead><TableHead>Mois</TableHead>
+            <TableHead className="text-right">Demandé</TableHead><TableHead className="text-right">Validé</TableHead><TableHead>Statut</TableHead>
+            {actions && <TableHead className="no-print">Actions</TableHead>}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {dossiers.map((d) => (
+            <TableRow key={d.id}>
+              <TableCell className="font-medium">{d.prenom} {d.nom} {d.est_reporte && <Badge variant="secondary" className="ml-1">Reporté</Badge>}</TableCell>
+              <TableCell>{d.telephone}</TableCell>
+              <TableCell>{d.objet}</TableCell>
+              <TableCell>{libelleMois(d.mois_suivi)}</TableCell>
+              <TableCell className="tabular text-right">{formatFCFA(d.montant_demande)}</TableCell>
+              <TableCell className="tabular text-right">{d.montant_valide != null ? formatFCFA(d.montant_valide) : "—"}</TableCell>
+              <TableCell><span className="inline-flex items-center gap-2"><span className={cn("size-2 rounded-full", tone(d.statut))} />{d.statut}</span></TableCell>
+              {actions && a && <TableCell className="no-print"><BoutonsActions d={d} a={a} /></TableCell>}
+            </TableRow>
+          ))}
+          {!dossiers.length && <TableRow><TableCell colSpan={8} className="py-8 text-center text-muted-foreground">Aucun dossier pour ce mois.</TableCell></TableRow>}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}

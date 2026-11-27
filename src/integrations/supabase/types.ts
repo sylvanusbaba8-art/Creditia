@@ -121,7 +121,12 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      effacer_donnees: { Args: never; Returns: undefined }
+      reporter_dossier: { Args: { p_id: string }; Returns: undefined }
+      restaurer_donnees: {
+        Args: { p_dossiers: Json; p_objectifs: Json; p_traces: Json }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

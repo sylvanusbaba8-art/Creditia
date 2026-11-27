@@ -1,0 +1,103 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { STATUTS, STATUTS_VALIDES, montantValideOk, type Dossier } from "@/lib/credit";
+
+export type DossierForm = Pick<Dossier, "nom" | "prenom" | "telephone" | "objet" | "montant_demande" | "montant_valide" | "statut">;
+
+export function DossierDialog({ open, onOpenChange, initial, onSave }: {
+  open: boolean; onOpenChange: (o: boolean) => void; initial: Dossier | null; onSave: (f: DossierForm) => Promise<void>;
+}) {
+  const [statut, setStatut] = useState<string>(STATUTS[0]);
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { if (open) { setStatut(initial?.statut ?? STATUTS[0]); setErr(null); } }, [open, initial]);
+
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const s = (k: string) => String(f.get(k) ?? "").trim();
+    const demande = Number(s("montant_demande"));
+    const valideRaw = s("montant_valide");
+    const valide = valideRaw === "" ? null : Number(valideRaw);
+    const form: DossierForm = { nom: s("nom"), prenom: s("prenom"), telephone: s("telephone"), objet: s("objet"), montant_demande: demande, montant_valide: valide, statut };
+    if (!form.nom || !form.prenom || !form.telephone || !form.objet) return setErr("Nom, prénom, téléphone et objet sont obligatoires.");
+    if (form.nom.length > 100 || form.prenom.length > 100 || form.objet.length > 200 || form.telephone.length > 30) return setErr("Un des champs est trop long.");
+    if (!(demande > 0)) return setErr("Le montant demandé doit être supérieur à 0.");
+    if (!montantValideOk(statut, demande, valide)) return setErr("Pour ce statut, le montant validé doit être > 0 et ≤ au montant demandé.");
+    setBusy(true);
+    try { await onSave(form); onOpenChange(false); } catch (x) { setErr(x instanceof Error ? x.message : "Erreur d’enregistrement"); } finally { setBusy(false); }
+  }
+  const besoinValide = STATUTS_VALIDES.includes(statut);
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[92vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>{initial ? "Modifier le dossier" : "Nouveau dossier"}</DialogTitle>
+          <DialogDescription>{initial ? "Le mois de suivi reste inchangé." : "Le dossier sera ajouté au mois en cours."}</DialogDescription>
+        </DialogHeader>
+        <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2" key={initial?.id ?? "new"}>
+          <Champ id="nom" label="Nom" def={initial?.nom} />
+          <Champ id="prenom" label="Prénom" def={initial?.prenom} />
+          <Champ id="telephone" label="Téléphone" type="tel" def={initial?.telephone} />
+          <Champ id="objet" label="Objet du crédit" def={initial?.objet} />
+          <Champ id="montant_demande" label="Montant demandé (FCFA)" type="number" def={initial?.montant_demande?.toString()} />
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label>Statut</Label>
+            <Select value={statut} onValueChange={setStatut}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>{STATUTS.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
+          {besoinValide && <Champ id="montant_valide" label="Montant validé (FCFA)" type="number" def={initial?.montant_valide?.toString()} />}
+          {err && <p role="alert" className="text-sm text-destructive sm:col-span-2">{err}</p>}
+          <DialogFooter className="gap-2 sm:col-span-2">
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Annuler</Button>
+            <Button type="submit" disabled={busy}>{busy ? "Enregistrement…" : "Enregistrer"}</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function Champ({ id, label, type = "text", def }: { id: string; label: string; type?: string; def?: string | undefined }) {
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      <Input id={id} name={id} type={type} defaultValue={def ?? ""} min={type === "number" ? 1 : undefined} step={type === "number" ? 1 : undefined} inputMode={type === "number" ? "numeric" : undefined} />
+    </div>
+  );
+}
+
+export function MontantValideDialog({ dossier, statut, onCancel, onConfirm }: {
+  dossier: Dossier | null; statut: string; onCancel: () => void; onConfirm: (v: number) => Promise<void>;
+}) {
+  const [v, setV] = useState("");
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => { setV(dossier?.montant_valide?.toString() ?? ""); setErr(null); }, [dossier]);
+  return (
+    <Dialog open={!!dossier} onOpenChange={(o) => !o && onCancel()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Montant validé requis</DialogTitle>
+          <DialogDescription>Pour passer {dossier?.prenom} {dossier?.nom} en « {statut} », saisissez le montant validé (≤ {dossier?.montant_demande.toLocaleString("fr-FR")} FCFA).</DialogDescription>
+        </DialogHeader>
+        <Input type="number" inputMode="numeric" autoFocus value={v} onChange={(e) => setV(e.target.value)} aria-label="Montant validé" />
+        {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
+        <DialogFooter className="gap-2">
+          <Button variant="outline" onClick={onCancel}>Annuler</Button>
+          <Button onClick={async () => {
+            const n = Number(v);
+            if (!dossier || !(n > 0) || n > dossier.montant_demande) { setErr("Le montant doit être > 0 et ≤ au montant demandé."); return; }
+            await onConfirm(n);
+          }}>Valider</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
