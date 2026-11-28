@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Download, Eraser, Landmark, LayoutGrid, LogOut, Plus, Printer, Search, Table2, Target, Upload } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/theme";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -145,6 +146,7 @@ function TableauDeBord() {
           </Select>
           <div className="ml-auto flex items-center gap-2">
             <span className="hidden max-w-48 truncate text-sm text-muted-foreground sm:inline">{profilNom || user.email}</span>
+            <ThemeToggle />
             <Button variant="outline" size="sm" onClick={deconnexion}><LogOut />Déconnexion</Button>
           </div>
         </div>

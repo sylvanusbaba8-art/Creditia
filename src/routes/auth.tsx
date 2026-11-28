@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ThemeToggle } from "@/components/theme";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
@@ -61,6 +62,7 @@ function AuthPage() {
 
   return (
     <main className="bg-hero flex min-h-screen items-center justify-center px-4 py-10">
+      <div className="absolute right-4 top-4"><ThemeToggle /></div>
       <div className="w-full max-w-sm">
         <div className="mb-8 flex items-center gap-3">
           <span className="flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground"><Landmark /></span>
