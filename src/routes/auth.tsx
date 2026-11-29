@@ -2,8 +2,8 @@ import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
-import { Landmark } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { BrandLogo } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,9 +13,9 @@ export const Route = createFileRoute("/auth")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Connexion — Suivi Crédit" },
+      { title: "Connexion — creditia" },
       { name: "description", content: "Connectez-vous pour accéder au suivi des dossiers de crédit." },
-      { property: "og:title", content: "Connexion — Suivi Crédit" },
+      { property: "og:title", content: "Connexion — creditia" },
       { property: "og:description", content: "Connectez-vous pour accéder au suivi des dossiers de crédit." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -61,15 +61,13 @@ function AuthPage() {
   }
 
   return (
-    <main className="bg-hero flex min-h-screen items-center justify-center px-4 py-10">
+    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
       <div className="absolute right-4 top-4"><ThemeToggle /></div>
       <div className="w-full max-w-sm">
-        <div className="mb-8 flex items-center gap-3">
-          <span className="flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground"><Landmark /></span>
-          <div>
-            <h1 className="text-2xl font-semibold">Suivi Crédit</h1>
-            <p className="text-sm text-muted-foreground">Dossiers, reports et décaissements</p>
-          </div>
+        <div className="mb-8 flex flex-col items-center text-center">
+          <BrandLogo className="h-20 sm:h-24" />
+          <h1 className="mt-4 text-lg font-semibold">Suivi des dossiers de crédit</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Dossiers, reports et décaissements</p>
         </div>
         <div className="rounded-2xl border bg-card p-6 shadow-card">
           {sent ? (

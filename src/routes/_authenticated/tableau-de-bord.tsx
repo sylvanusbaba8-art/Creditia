@@ -2,8 +2,9 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Download, Eraser, Landmark, LayoutGrid, LogOut, Plus, Printer, Search, Table2, Target, Upload } from "lucide-react";
+import { Download, Eraser, LayoutGrid, LogOut, Plus, Printer, Search, Table2, Target, Upload } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { BrandLogo } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme";
 import { Input } from "@/components/ui/input";
@@ -23,9 +24,9 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/tableau-de-bord")({
   head: () => ({
     meta: [
-      { title: "Tableau de bord — Suivi Crédit" },
+      { title: "Tableau de bord — creditia" },
       { name: "description", content: "Statistiques, objectifs et dossiers de crédit du mois." },
-      { property: "og:title", content: "Tableau de bord — Suivi Crédit" },
+      { property: "og:title", content: "Tableau de bord — creditia" },
       { property: "og:description", content: "Statistiques, objectifs et dossiers de crédit du mois." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -117,7 +118,7 @@ function TableauDeBord() {
     const blob = new Blob([JSON.stringify({ dossiers: data.dossiers, traces_reports: data.traces, objectifs: data.objectifs }, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `suivi-credit-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `creditia-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
   }
@@ -136,25 +137,26 @@ function TableauDeBord() {
 
   return (
     <div className="bg-hero min-h-screen">
-      <header className="no-print sticky top-0 z-30 border-b bg-background/85 backdrop-blur">
+      <header className="no-print sticky top-0 z-30 border-b bg-background">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3">
-          <span className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground"><Landmark className="size-5" /></span>
-          <h1 className="text-xl font-semibold">Suivi Crédit</h1>
-          <Select value={mois} onValueChange={setMois}>
-            <SelectTrigger className="w-44" aria-label="Mois"><SelectValue /></SelectTrigger>
-            <SelectContent>{moisDispo.map((m) => <SelectItem key={m} value={m}>{libelleMois(m)}</SelectItem>)}</SelectContent>
-          </Select>
-          <div className="ml-auto flex items-center gap-2">
-            <span className="hidden max-w-48 truncate text-sm text-muted-foreground sm:inline">{profilNom || user.email}</span>
+          <div className="order-1"><BrandLogo /></div>
+          <div className="order-3 w-full sm:order-2 sm:w-auto">
+            <Select value={mois} onValueChange={setMois}>
+              <SelectTrigger className="w-full sm:w-44" aria-label="Mois"><SelectValue /></SelectTrigger>
+              <SelectContent>{moisDispo.map((m) => <SelectItem key={m} value={m}>{libelleMois(m)}</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
+          <div className="order-2 ml-auto flex items-center gap-2 sm:order-3">
+            <span className="hidden max-w-48 truncate text-sm text-muted-foreground md:inline">{profilNom || user.email}</span>
             <ThemeToggle />
-            <Button variant="outline" size="sm" onClick={deconnexion}><LogOut />Déconnexion</Button>
+            <Button variant="outline" size="sm" aria-label="Déconnexion" onClick={deconnexion}><LogOut /><span className="hidden sm:inline">Déconnexion</span></Button>
           </div>
         </div>
       </header>
 
       <main className="mx-auto max-w-7xl space-y-6 px-4 py-6">
         <div className="print-only">
-          <h1 className="text-2xl font-semibold">Suivi Crédit — Rapport de {libelleMois(mois)}</h1>
+          <h1 className="text-2xl font-semibold">creditia — Rapport de {libelleMois(mois)}</h1>
           <p className="text-sm">Édité le {new Date().toLocaleDateString("fr-FR")}</p>
         </div>
 
@@ -182,12 +184,12 @@ function TableauDeBord() {
           <div className="rounded-2xl border bg-card p-4 shadow-card">
             <div className="flex items-center justify-between">
               <p className="text-xs uppercase tracking-wider text-muted-foreground">Objectif de décaissement</p>
-              <Target className="size-4 text-primary" />
+              <Target className="size-4 text-success" />
             </div>
-            <p className="tabular mt-1 text-lg">{formatFCFA(decaisse)} <span className="text-sm text-muted-foreground">/ {objectif ? formatFCFA(objectif) : "non défini"}</span></p>
+            <p className="tabular mt-1 font-display text-lg font-semibold">{formatFCFA(decaisse)} <span className="text-sm font-normal text-muted-foreground">/ {objectif ? formatFCFA(objectif) : "non défini"}</span></p>
             <Progress value={Math.min(100, pct)} className="mt-2" />
             <div className="mt-2 flex items-center justify-between gap-2">
-              <span className="tabular text-sm font-semibold text-primary">{pct.toFixed(1)} %</span>
+              <span className="tabular font-display text-sm font-semibold text-success">{pct.toFixed(1)} %</span>
               <Button size="sm" variant="link" className="no-print h-auto p-0" onClick={() => setProgOpen(true)}>Voir la progression</Button>
             </div>
             <form className="no-print mt-2 flex gap-2" key={mois + objectif} onSubmit={(e) => { e.preventDefault(); void enregistrerObjectif(String(new FormData(e.currentTarget).get("obj"))); }}>
@@ -206,7 +208,7 @@ function TableauDeBord() {
             {stats.lignes.map((l) => (
               <div key={l.statut} className="rounded-xl bg-muted/50 p-3">
                 <div className="flex items-center gap-2"><span className={cn("size-2 rounded-full", tone(l.statut))} /><p className="text-xs text-muted-foreground">{l.statut}</p></div>
-                <p className="mt-1 text-2xl font-semibold">{l.nombre}</p>
+                <p className="mt-1 font-display text-2xl font-semibold">{l.nombre}</p>
                 <p className="tabular text-xs">{formatFCFA(l.montant)}</p>
                 <p className="text-xs text-muted-foreground">{l.part.toFixed(1)} %</p>
               </div>
@@ -233,7 +235,7 @@ function TableauDeBord() {
             <p className="tabular">Décaissé : {formatFCFA(prog.decaisse)}</p>
             <p className="tabular">Objectifs cumulés : {formatFCFA(prog.objectif)}</p>
             <Progress value={Math.min(100, prog.pourcentage)} />
-            <p className="tabular text-lg font-semibold text-primary">{prog.pourcentage.toFixed(1)} %</p>
+            <p className="tabular font-display text-lg font-semibold text-success">{prog.pourcentage.toFixed(1)} %</p>
           </div>
         </DialogContent>
       </Dialog>
@@ -284,7 +286,7 @@ function Kpi({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl border bg-card p-4 shadow-card">
       <p className="text-xs uppercase tracking-wider text-muted-foreground">{label}</p>
-      <p className="tabular mt-2 text-2xl">{value}</p>
+      <p className="tabular mt-2 font-display text-2xl font-semibold">{value}</p>
     </div>
   );
 }

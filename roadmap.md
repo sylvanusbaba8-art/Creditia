@@ -6,3 +6,7 @@
 - [ ] Kanban mobile/desktop et tableau
 - [ ] Sauvegarde, restauration atomique, effacement et impression
 - [ ] Vérifications métier et parcours connecté
+- [x] Déclinaisons claire et sombre du logo creditia, icônes SVG/PNG et favicon
+- [x] Palette creditia et typographies Poppins/Inter
+- [x] Logo dans l’en-tête et sur la connexion, métadonnées à jour
+- [x] Vérification visuelle jour/nuit sur mobile et ordinateur

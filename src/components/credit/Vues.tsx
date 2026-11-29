@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { STATUTS, formatFCFA, libelleMois, montantPertinent, peutReporter, type Dossier } from "@/lib/credit";
+import { STATUTS, STATUTS_VALIDES, formatFCFA, libelleMois, montantPertinent, peutReporter, type Dossier } from "@/lib/credit";
 import { cn } from "@/lib/utils";
 
 export type Actions = {
@@ -44,7 +44,7 @@ function Carte({ d, a }: { d: Dossier; a: Actions }) {
         {d.est_reporte && <Badge variant="secondary">Reporté</Badge>}
       </div>
       <p className="text-sm text-muted-foreground">{d.objet}</p>
-      <p className="tabular text-sm">{formatFCFA(montantPertinent(d))}</p>
+      <p className={cn("tabular font-display text-sm font-semibold", STATUTS_VALIDES.includes(d.statut) && "text-success")}>{formatFCFA(montantPertinent(d))}</p>
       <Select value={d.statut} onValueChange={(s) => a.onMove(d, s)}>
         <SelectTrigger className="h-8 text-xs" aria-label="Déplacer vers"><SelectValue /></SelectTrigger>
         <SelectContent>{STATUTS.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
@@ -114,7 +114,7 @@ export function Tableau({ dossiers, a, actions = true }: { dossiers: Dossier[]; 
               <TableCell>{d.objet}</TableCell>
               <TableCell>{libelleMois(d.mois_suivi)}</TableCell>
               <TableCell className="tabular text-right">{formatFCFA(d.montant_demande)}</TableCell>
-              <TableCell className="tabular text-right">{d.montant_valide != null ? formatFCFA(d.montant_valide) : "—"}</TableCell>
+              <TableCell className="tabular text-right font-medium text-success">{d.montant_valide != null ? formatFCFA(d.montant_valide) : "—"}</TableCell>
               <TableCell><span className="inline-flex items-center gap-2"><span className={cn("size-2 rounded-full", tone(d.statut))} />{d.statut}</span></TableCell>
               {actions && a && <TableCell className="no-print"><BoutonsActions d={d} a={a} /></TableCell>}
             </TableRow>

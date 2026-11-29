@@ -5,10 +5,10 @@ export const Route = createFileRoute("/")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Suivi Crédit" },
-      { name: "description", content: "Suivez vos dossiers de crédit, reports et objectifs de décaissement." },
-      { property: "og:title", content: "Suivi Crédit" },
-      { property: "og:description", content: "Suivez vos dossiers de crédit, reports et objectifs de décaissement." },
+      { title: "creditia — Suivi des dossiers de crédit" },
+      { name: "description", content: "Suivez vos dossiers de crédit, reports et objectifs de décaissement avec creditia." },
+      { property: "og:title", content: "creditia — Suivi des dossiers de crédit" },
+      { property: "og:description", content: "Suivez vos dossiers de crédit, reports et objectifs de décaissement avec creditia." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
