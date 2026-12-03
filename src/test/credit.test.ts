@@ -1,9 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { normaliserImport, peutReporter, progressionPeriode, statsParStatut, formatFCFA, type Dossier } from "@/lib/credit";
+import { normaliserImport, peutReporter, progressionPeriode, statsParStatut, formatFCFA, extraireTelephones, joindreTelephones, lienAppel, filtrer, type Dossier } from "@/lib/credit";
 
 const base: Dossier = { id: "1", created_at: "", nom: "Koffi", prenom: "Ama", telephone: "01", objet: "Commerce", montant_demande: 100000, montant_valide: null, statut: "En attente de montage", mois_suivi: "2026-10", est_reporte: false };
 
 describe("règles de crédit", () => {
+  it("conserve plusieurs numéros séparés et leurs liens d’appel individuels", () => {
+    const numeros = ["+225 07 12 34 56 78", "01 23 45 67 89", "05 98 76 54 32"];
+    const telephone = joindreTelephones(numeros);
+    expect(extraireTelephones(telephone)).toEqual(numeros);
+    expect(extraireTelephones(telephone).map(lienAppel)).toEqual(["tel:+2250712345678", "tel:0123456789", "tel:0598765432"]);
+    expect(filtrer([{ ...base, telephone }], "05 98")).toHaveLength(1);
+  });
+  it("sépare les numéros existants sans découper les espaces ni les tirets", () => {
+    expect(extraireTelephones("07-12-34-56-78 / 01 23 45 67 89, 05 98 76 54 32\n+225 02 34 56 78 90;")).toEqual(["07-12-34-56-78", "01 23 45 67 89", "05 98 76 54 32", "+225 02 34 56 78 90"]);
+    expect(extraireTelephones(base.telephone)).toEqual(["01"]);
+  });
+  it("préserve tous les numéros lors d’une restauration", () => {
+    const telephone = joindreTelephones(["07 12 34 56 78", "01 23 45 67 89"]);
+    expect(normaliserImport([{ ...base, telephone }]).dossiers[0]?.telephone).toBe(telephone);
+  });
   it("formate en FCFA sans décimales", () => {
     expect(formatFCFA(1500000.6).replace(/\s/g, " ")).toBe("1 500 001 FCFA");
   });

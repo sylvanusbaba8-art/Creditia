@@ -31,6 +31,7 @@ use the editor.
 
 ## Application structure
 - Keep credit calculations and import normalization in a browser-safe domain module with concrete tests, so views and reports use the same business rules.
+- Keep multiple phone numbers in the existing text field separated by semicolons, with shared parsing and call-link helpers, so existing data and backups remain compatible.
 - Keep private screens behind the authenticated route gate and access data through the signed-in browser client under RLS; run report, restore and wipe as atomic database functions.
 - Keep all visual styling in semantic global tokens and reusable UI controls, so the single-page workspace stays consistent.
 - Keep day/night switching in the shared root theme provider, with browser storage accessed only after mounting or on interaction, so all screens share a persistent choice without hydration mismatches.

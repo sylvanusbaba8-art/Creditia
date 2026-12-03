@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { STATUTS, STATUTS_VALIDES, formatFCFA, libelleMois, montantPertinent, peutReporter, type Dossier } from "@/lib/credit";
+import { STATUTS, STATUTS_VALIDES, formatFCFA, libelleMois, montantPertinent, peutReporter, extraireTelephones, lienAppel, type Dossier } from "@/lib/credit";
 import { cn } from "@/lib/utils";
 
 export type Actions = {
@@ -18,20 +18,23 @@ export const STATUT_TONE = ["bg-status-1", "bg-status-2", "bg-status-3", "bg-sta
 export const tone = (s: string) => STATUT_TONE[STATUTS.indexOf(s as (typeof STATUTS)[number])] ?? "bg-muted";
 
 function LienTelephone({ d, compact = false }: { d: Dossier; compact?: boolean }) {
-  const numero = d.telephone.trim();
-  const lien = numero.startsWith("+") ? `+${numero.slice(1).replace(/\D/g, "")}` : numero.replace(/\D/g, "");
   return (
+    <div className="flex min-w-0 flex-col items-start gap-1">
+      {extraireTelephones(d.telephone).map((numero, i) => (
     <a
-      href={`tel:${lien}`}
-      aria-label={`Appeler ${d.prenom} ${d.nom} au ${d.telephone}`}
+      key={`${numero}-${i}`}
+      href={lienAppel(numero)}
+      aria-label={`Appeler ${d.prenom} ${d.nom} au ${numero}`}
       className={cn(
-        "inline-flex items-center gap-1.5 underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "inline-flex max-w-full items-center gap-1.5 underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         compact && "text-xs text-muted-foreground",
       )}
     >
       <Phone className="size-3.5 shrink-0" aria-hidden="true" />
-      {d.telephone}
+      <span className="min-w-0 break-all whitespace-normal">{numero}</span>
     </a>
+      ))}
+    </div>
   );
 }
 

@@ -32,6 +32,20 @@ export type Trace = {
 };
 export type Objectif = { mois: string; montant_objectif: number };
 
+export function extraireTelephones(valeur: string): string[] {
+  return valeur.split(/[;,/\n]+/).map((numero) => numero.trim()).filter(Boolean);
+}
+
+export function lienAppel(numero: string): string {
+  const valeur = numero.trim();
+  const chiffres = valeur.replace(/\D/g, "");
+  return `tel:${valeur.startsWith("+") ? "+" : ""}${chiffres}`;
+}
+
+export function joindreTelephones(numeros: string[]): string {
+  return numeros.flatMap(extraireTelephones).join(" ; ");
+}
+
 const fcfa = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
 export const formatFCFA = (n: number) => `${fcfa.format(Math.round(n || 0))} FCFA`;
 

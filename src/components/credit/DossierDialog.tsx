@@ -3,8 +3,9 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogD
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Plus, Trash2 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { STATUTS, STATUTS_VALIDES, montantValideOk, type Dossier } from "@/lib/credit";
+import { STATUTS, STATUTS_VALIDES, montantValideOk, extraireTelephones, joindreTelephones, type Dossier } from "@/lib/credit";
 
 export type DossierForm = Pick<Dossier, "nom" | "prenom" | "telephone" | "objet" | "montant_demande" | "montant_valide" | "statut">;
 
@@ -14,7 +15,12 @@ export function DossierDialog({ open, onOpenChange, initial, onSave }: {
   const [statut, setStatut] = useState<string>(STATUTS[0]);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { if (open) { setStatut(initial?.statut ?? STATUTS[0]); setErr(null); } }, [open, initial]);
+  const [telephones, setTelephones] = useState<string[]>([""]);
+  useEffect(() => { if (open) {
+    setStatut(initial?.statut ?? STATUTS[0]); setErr(null);
+    const numeros = extraireTelephones(initial?.telephone ?? "");
+    setTelephones(numeros.length ? numeros : [""]);
+  } }, [open, initial]);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -23,9 +29,10 @@ export function DossierDialog({ open, onOpenChange, initial, onSave }: {
     const demande = Number(s("montant_demande"));
     const valideRaw = s("montant_valide");
     const valide = valideRaw === "" ? null : Number(valideRaw);
-    const form: DossierForm = { nom: s("nom"), prenom: s("prenom"), telephone: s("telephone"), objet: s("objet"), montant_demande: demande, montant_valide: valide, statut };
+    const numeros = telephones.flatMap(extraireTelephones);
+    const form: DossierForm = { nom: s("nom"), prenom: s("prenom"), telephone: joindreTelephones(numeros), objet: s("objet"), montant_demande: demande, montant_valide: valide, statut };
     if (!form.nom || !form.prenom || !form.telephone || !form.objet) return setErr("Nom, prénom, téléphone et objet sont obligatoires.");
-    if (form.nom.length > 100 || form.prenom.length > 100 || form.objet.length > 200 || form.telephone.length > 30) return setErr("Un des champs est trop long.");
+    if (form.nom.length > 100 || form.prenom.length > 100 || form.objet.length > 200 || numeros.some((n) => n.length > 30)) return setErr("Un des champs est trop long.");
     if (!(demande > 0)) return setErr("Le montant demandé doit être supérieur à 0.");
     if (!montantValideOk(statut, demande, valide)) return setErr("Pour ce statut, le montant validé doit être > 0 et ≤ au montant demandé.");
     setBusy(true);
@@ -43,7 +50,18 @@ export function DossierDialog({ open, onOpenChange, initial, onSave }: {
         <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2" key={initial?.id ?? "new"}>
           <Champ id="nom" label="Nom" def={initial?.nom} />
           <Champ id="prenom" label="Prénom" def={initial?.prenom} />
-          <Champ id="telephone" label="Téléphone" type="tel" def={initial?.telephone} />
+          <div className="space-y-2 sm:col-span-2">
+            {telephones.map((numero, i) => (
+              <div key={i} className="space-y-1.5">
+                <Label htmlFor={`telephone-${i}`}>Téléphone {i + 1}</Label>
+                <div className="flex items-center gap-2">
+                  <Input id={`telephone-${i}`} type="tel" value={numero} onChange={(e) => setTelephones((actuels) => actuels.map((n, index) => index === i ? e.target.value : n))} />
+                  {telephones.length > 1 && <Button type="button" variant="ghost" size="icon" aria-label={`Supprimer le téléphone ${i + 1}`} title={`Supprimer le téléphone ${i + 1}`} onClick={() => setTelephones((actuels) => actuels.filter((_, index) => index !== i))}><Trash2 /></Button>}
+                </div>
+              </div>
+            ))}
+            <Button type="button" variant="outline" size="sm" onClick={() => setTelephones((actuels) => [...actuels, ""])}><Plus />Ajouter un numéro</Button>
+          </div>
           <Champ id="objet" label="Objet du crédit" def={initial?.objet} />
           <Champ id="montant_demande" label="Montant demandé (FCFA)" type="number" def={initial?.montant_demande?.toString()} />
           <div className="space-y-1.5 sm:col-span-2">
