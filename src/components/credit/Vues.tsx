@@ -1,5 +1,5 @@
 import { useState, type DragEvent } from "react";
-import { ArrowRightCircle, Pencil, Trash2 } from "lucide-react";
+import { ArrowRightCircle, Phone, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -16,6 +16,24 @@ export type Actions = {
 
 export const STATUT_TONE = ["bg-status-1", "bg-status-2", "bg-status-3", "bg-status-4", "bg-status-5"];
 export const tone = (s: string) => STATUT_TONE[STATUTS.indexOf(s as (typeof STATUTS)[number])] ?? "bg-muted";
+
+function LienTelephone({ d, compact = false }: { d: Dossier; compact?: boolean }) {
+  const numero = d.telephone.trim();
+  const lien = numero.startsWith("+") ? `+${numero.slice(1).replace(/\D/g, "")}` : numero.replace(/\D/g, "");
+  return (
+    <a
+      href={`tel:${lien}`}
+      aria-label={`Appeler ${d.prenom} ${d.nom} au ${d.telephone}`}
+      className={cn(
+        "inline-flex items-center gap-1.5 underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        compact && "text-xs text-muted-foreground",
+      )}
+    >
+      <Phone className="size-3.5 shrink-0" aria-hidden="true" />
+      {d.telephone}
+    </a>
+  );
+}
 
 function BoutonsActions({ d, a }: { d: Dossier; a: Actions }) {
   return (
@@ -39,7 +57,7 @@ function Carte({ d, a }: { d: Dossier; a: Actions }) {
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate font-medium">{d.prenom} {d.nom}</p>
-          <p className="text-xs text-muted-foreground">{d.telephone}</p>
+          <LienTelephone d={d} compact />
         </div>
         {d.est_reporte && <Badge variant="secondary">Reporté</Badge>}
       </div>
@@ -110,7 +128,7 @@ export function Tableau({ dossiers, a, actions = true }: { dossiers: Dossier[]; 
           {dossiers.map((d) => (
             <TableRow key={d.id}>
               <TableCell className="font-medium">{d.prenom} {d.nom} {d.est_reporte && <Badge variant="secondary" className="ml-1">Reporté</Badge>}</TableCell>
-              <TableCell>{d.telephone}</TableCell>
+              <TableCell><LienTelephone d={d} /></TableCell>
               <TableCell>{d.objet}</TableCell>
               <TableCell>{libelleMois(d.mois_suivi)}</TableCell>
               <TableCell className="tabular text-right">{formatFCFA(d.montant_demande)}</TableCell>
