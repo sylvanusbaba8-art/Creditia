@@ -7,11 +7,6 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-  __InternalSupabase: {
-    PostgrestVersion: "14.18"
-  }
   public: {
     Tables: {
       dossiers: {
@@ -27,6 +22,7 @@ export type Database = {
           prenom: string
           statut: string
           telephone: string
+          user_id: string
         }
         Insert: {
           created_at?: string
@@ -40,6 +36,7 @@ export type Database = {
           prenom: string
           statut?: string
           telephone: string
+          user_id?: string
         }
         Update: {
           created_at?: string
@@ -53,23 +50,43 @@ export type Database = {
           prenom?: string
           statut?: string
           telephone?: string
+          user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "dossiers_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       objectifs: {
         Row: {
           mois: string
           montant_objectif: number
+          user_id: string
         }
         Insert: {
           mois: string
           montant_objectif: number
+          user_id?: string
         }
         Update: {
           mois?: string
           montant_objectif?: number
+          user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "objectifs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -97,6 +114,7 @@ export type Database = {
           mois_quitte: string
           montant_demande: number
           statut_au_depart: string
+          user_id: string
         }
         Insert: {
           created_at?: string
@@ -105,6 +123,7 @@ export type Database = {
           mois_quitte: string
           montant_demande?: number
           statut_au_depart: string
+          user_id?: string
         }
         Update: {
           created_at?: string
@@ -113,8 +132,17 @@ export type Database = {
           mois_quitte?: string
           montant_demande?: number
           statut_au_depart?: string
+          user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "traces_reports_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
@@ -259,3 +287,4 @@ export const Constants = {
     Enums: {},
   },
 } as const
+

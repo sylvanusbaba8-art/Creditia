@@ -108,7 +108,7 @@ function TableauDeBord() {
   async function enregistrerObjectif(v: string) {
     const n = Number(v);
     if (!(n > 0)) { toast.error("L’objectif doit être supérieur à 0."); return; }
-    const { error } = await supabase.from("objectifs").upsert({ mois, montant_objectif: n });
+    const { error } = await supabase.from("objectifs").upsert({ mois, montant_objectif: n, user_id: user.id }, { onConflict: "user_id,mois" });
     if (error) { toast.error(error.message); return; }
     toast.success("Objectif enregistré");
     await refresh();
