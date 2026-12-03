@@ -7,6 +7,11 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.18"
+  }
   public: {
     Tables: {
       dossiers: {
@@ -24,6 +29,7 @@ export type Database = {
           telephone: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           est_reporte?: boolean
@@ -68,6 +74,7 @@ export type Database = {
           montant_objectif: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           mois: string
           montant_objectif: number
@@ -94,6 +101,7 @@ export type Database = {
           display_name: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string | null
@@ -116,6 +124,7 @@ export type Database = {
           statut_au_depart: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           dossier_id: string
@@ -149,7 +158,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      effacer_donnees: { Args: never; Returns: undefined }
+      effacer_donnees: { Args: Record<PropertyKey, never>; Returns: undefined }
       reporter_dossier: { Args: { p_id: string }; Returns: undefined }
       restaurer_donnees: {
         Args: { p_dossiers: Json; p_objectifs: Json; p_traces: Json }
@@ -287,4 +296,3 @@ export const Constants = {
     Enums: {},
   },
 } as const
-
