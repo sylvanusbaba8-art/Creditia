@@ -17,7 +17,7 @@ export type Actions = {
 export const STATUT_TONE = ["bg-status-1", "bg-status-2", "bg-status-3", "bg-status-4", "bg-status-5"];
 export const tone = (s: string) => STATUT_TONE[STATUTS.indexOf(s as (typeof STATUTS)[number])] ?? "bg-muted";
 
-function LienTelephone({ d, compact = false }: { d: Dossier; compact?: boolean }) {
+export function LienTelephone({ d, compact = false }: { d: Dossier; compact?: boolean }) {
   return (
     <div className="flex min-w-0 flex-col items-start gap-1">
       {extraireTelephones(d.telephone).map((numero, i) => (

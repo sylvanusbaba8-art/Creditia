@@ -1,4 +1,5 @@
 # Crédit — tâches
+- [x] Suggestions instantanées sous la recherche, ouverture des dossiers et appels directs, vérification connectée
 - [x] Plusieurs numéros par dossier, liens d’appel individuels et vérification de l’enregistrement
 - [ ] Connexion obligatoire, profils et déconnexion
 - [ ] Dossiers, validations et reports transactionnels

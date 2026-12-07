@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Download, Eraser, LayoutGrid, LogOut, Plus, Printer, Search, Table2, Target, Upload } from "lucide-react";
+import { Download, Eraser, LayoutGrid, LogOut, Plus, Printer, Table2, Target, Upload } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { BrandLogo } from "@/components/brand";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { donneesQuery, useRefresh } from "@/components/credit/data";
+import { RechercheDossiers } from "@/components/credit/RechercheDossiers";
 import { DossierDialog, MontantValideDialog, type DossierForm } from "@/components/credit/DossierDialog";
 import { Kanban, Tableau, tone, type Actions } from "@/components/credit/Vues";
 import {
@@ -161,10 +162,7 @@ function TableauDeBord() {
         </div>
 
         <section className="no-print flex flex-wrap items-center gap-2">
-          <div className="relative min-w-56 flex-1">
-            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input className="pl-9" placeholder="Rechercher nom, prénom, objet, téléphone…" value={q} onChange={(e) => setQ(e.target.value)} />
-          </div>
+          <RechercheDossiers key={mois} value={q} onChange={setQ} dossiers={filtres} onOpen={(d) => setEdition({ open: true, d })} />
           <Button onClick={() => setEdition({ open: true, d: null })}><Plus />Nouveau</Button>
           <div className="flex rounded-md border p-0.5">
             <Button size="sm" variant={vue === "kanban" ? "secondary" : "ghost"} onClick={() => setVue("kanban")}><LayoutGrid />Kanban</Button>
