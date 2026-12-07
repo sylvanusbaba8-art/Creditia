@@ -1,4 +1,5 @@
 # Crédit — tâches
+- [ ] Journal de notes simple par dossier, sauvegarde/restauration et vérification connectée
 - [x] Suggestions instantanées sous la recherche, ouverture des dossiers et appels directs, vérification connectée
 - [x] Plusieurs numéros par dossier, liens d’appel individuels et vérification de l’enregistrement
 - [ ] Connexion obligatoire, profils et déconnexion

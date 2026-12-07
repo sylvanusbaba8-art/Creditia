@@ -115,8 +115,10 @@ function TableauDeBord() {
     await refresh();
   }
 
-  function sauvegarder() {
-    const blob = new Blob([JSON.stringify({ dossiers: data.dossiers, traces_reports: data.traces, objectifs: data.objectifs }, null, 2)], { type: "application/json" });
+  async function sauvegarder() {
+    const { data: notes, error } = await supabase.from("notes_dossiers").select("id,dossier_id,auteur,contenu,created_at").order("created_at");
+    if (error) { toast.error("Sauvegarde impossible : " + error.message); return; }
+    const blob = new Blob([JSON.stringify({ dossiers: data.dossiers, traces_reports: data.traces, objectifs: data.objectifs, notes_dossiers: notes }, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = `creditia-${new Date().toISOString().slice(0, 10)}.json`;
@@ -218,7 +220,7 @@ function TableauDeBord() {
         <section className="print-only"><Tableau dossiers={filtres} actions={false} /></section>
       </main>
 
-      <DossierDialog open={edition.open} initial={edition.d} onOpenChange={(o) => setEdition((s) => ({ ...s, open: o }))} onSave={enregistrer} />
+      <DossierDialog open={edition.open} initial={edition.d} auteur={profilNom || user.email || ""} onOpenChange={(o) => setEdition((s) => ({ ...s, open: o }))} onSave={enregistrer} />
       <MontantValideDialog dossier={attente?.d ?? null} statut={attente?.statut ?? ""} onCancel={() => setAttente(null)}
         onConfirm={async (v) => { if (attente) { const a = attente; setAttente(null); await changerStatut(a.d, a.statut, v); } }} />
 
@@ -250,12 +252,12 @@ function TableauDeBord() {
       <AlertDialog open={!!restore} onOpenChange={(o) => !o && setRestore(null)}>
         <AlertDialogContent>
           <AlertDialogHeader><AlertDialogTitle>Remplacer toutes les données ?</AlertDialogTitle>
-            <AlertDialogDescription>{restore?.dossiers.length} dossiers, {restore?.traces_reports.length} traces et {restore?.objectifs.length} objectifs remplaceront les données actuelles.</AlertDialogDescription></AlertDialogHeader>
+            <AlertDialogDescription>{restore?.dossiers.length} dossiers, {restore?.traces_reports.length} traces, {restore?.objectifs.length} objectifs et {restore?.notes_dossiers.length} notes remplaceront les données actuelles.</AlertDialogDescription></AlertDialogHeader>
           <AlertDialogFooter><AlertDialogCancel>Annuler</AlertDialogCancel>
             <AlertDialogAction onClick={async () => {
               if (!restore) return;
-              const { error } = await supabase.rpc("restaurer_donnees", { p_dossiers: restore.dossiers, p_traces: restore.traces_reports, p_objectifs: restore.objectifs });
-              if (error) toast.error(`Restauration refusée : ${error.message}`); else { toast.success("Données restaurées"); await refresh(); }
+              const { error } = await supabase.rpc("restaurer_donnees_avec_notes", { p_dossiers: restore.dossiers, p_traces: restore.traces_reports, p_objectifs: restore.objectifs, p_notes: restore.notes_dossiers });
+              if (error) toast.error(`Restauration refusée : ${error.message}`); else { toast.success("Données restaurées"); await qc.invalidateQueries({ queryKey: ["notes-dossier"] }); await refresh(); }
             }}>Restaurer</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -265,7 +267,7 @@ function TableauDeBord() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{effacer === 1 ? "Effacer toutes les données ?" : "Confirmation finale"}</AlertDialogTitle>
-            <AlertDialogDescription>{effacer === 1 ? "Tous les dossiers, traces de report et objectifs seront supprimés." : "Cette suppression est irréversible. Pensez à sauvegarder avant. Confirmer ?"}</AlertDialogDescription>
+            <AlertDialogDescription>{effacer === 1 ? "Tous les dossiers, notes, traces de report et objectifs seront supprimés." : "Cette suppression est irréversible. Pensez à sauvegarder avant. Confirmer ?"}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter><AlertDialogCancel>Annuler</AlertDialogCancel>
             <AlertDialogAction onClick={async (e) => {

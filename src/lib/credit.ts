@@ -1,3 +1,5 @@
+import { normaliserNotes, type NoteDossier } from "@/lib/notes";
+
 export const STATUTS = [
   "En attente de montage",
   "Dossiers montés",
@@ -150,7 +152,7 @@ function normStatut(v: unknown): string | null {
 const txt = (v: unknown) => (v == null ? "" : String(v).trim());
 const num = (v: unknown) => (v == null || v === "" ? null : Number(v));
 
-export type ImportResult = { dossiers: Dossier[]; traces_reports: Trace[]; objectifs: Objectif[] };
+export type ImportResult = { dossiers: Dossier[]; traces_reports: Trace[]; objectifs: Objectif[]; notes_dossiers: NoteDossier[] };
 
 export function normaliserImport(raw: unknown): ImportResult {
   const obj = raw as Record<string, unknown>;
@@ -192,6 +194,7 @@ export function normaliserImport(raw: unknown): ImportResult {
   const objectifs = Array.isArray(raw) ? [] : ((obj["objectifs"] as Objectif[] | undefined) ?? []);
   return {
     dossiers,
+    notes_dossiers: normaliserNotes(Array.isArray(raw) ? undefined : obj["notes_dossiers"], dossiers.map((d) => d.id)),
     traces_reports: traces.map((t) => ({
       id: txt(t.id) || crypto.randomUUID(),
       dossier_id: txt(t.dossier_id),

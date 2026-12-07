@@ -68,6 +68,42 @@ export type Database = {
           },
         ]
       }
+      notes_dossiers: {
+        Row: {
+          auteur: string
+          contenu: string
+          created_at: string
+          dossier_id: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          auteur?: string
+          contenu: string
+          created_at?: string
+          dossier_id: string
+          id?: string
+          user_id?: string
+        }
+        Update: {
+          auteur?: string
+          contenu?: string
+          created_at?: string
+          dossier_id?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notes_dossiers_dossier_id_user_id_fkey"
+            columns: ["dossier_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "dossiers"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
       objectifs: {
         Row: {
           mois: string
@@ -162,6 +198,15 @@ export type Database = {
       reporter_dossier: { Args: { p_id: string }; Returns: undefined }
       restaurer_donnees: {
         Args: { p_dossiers: Json; p_objectifs: Json; p_traces: Json }
+        Returns: undefined
+      }
+      restaurer_donnees_avec_notes: {
+        Args: {
+          p_dossiers: Json
+          p_notes: Json
+          p_objectifs: Json
+          p_traces: Json
+        }
         Returns: undefined
       }
     }

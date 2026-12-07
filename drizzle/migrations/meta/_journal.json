@@ -22,6 +22,13 @@
       "when": 1796283340489,
       "tag": "0002_isoler_donnees_par_utilisateur",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796639853085,
+      "tag": "0003_journal_notes_dossiers",
+      "breakpoints": true
     }
   ]
 }

@@ -6,11 +6,12 @@ import { Label } from "@/components/ui/label";
 import { Plus, Trash2 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { STATUTS, STATUTS_VALIDES, montantValideOk, extraireTelephones, joindreTelephones, type Dossier } from "@/lib/credit";
+import { NotesDossier } from "@/components/credit/NotesDossier";
 
 export type DossierForm = Pick<Dossier, "nom" | "prenom" | "telephone" | "objet" | "montant_demande" | "montant_valide" | "statut">;
 
-export function DossierDialog({ open, onOpenChange, initial, onSave }: {
-  open: boolean; onOpenChange: (o: boolean) => void; initial: Dossier | null; onSave: (f: DossierForm) => Promise<void>;
+export function DossierDialog({ open, onOpenChange, initial, onSave, auteur = "" }: {
+  open: boolean; onOpenChange: (o: boolean) => void; initial: Dossier | null; onSave: (f: DossierForm) => Promise<void>; auteur?: string;
 }) {
   const [statut, setStatut] = useState<string>(STATUTS[0]);
   const [err, setErr] = useState<string | null>(null);
@@ -78,6 +79,7 @@ export function DossierDialog({ open, onOpenChange, initial, onSave }: {
             <Button type="submit" disabled={busy}>{busy ? "Enregistrement…" : "Enregistrer"}</Button>
           </DialogFooter>
         </form>
+        {initial && <NotesDossier key={initial.id} dossierId={initial.id} auteur={auteur} />}
       </DialogContent>
     </Dialog>
   );

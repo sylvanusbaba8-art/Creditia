@@ -36,3 +36,4 @@ use the editor.
 - Keep all visual styling in semantic global tokens and reusable UI controls, so the single-page workspace stays consistent.
 - Keep day/night switching in the shared root theme provider, with browser storage accessed only after mounting or on interaction, so all screens share a persistent choice without hydration mismatches.
 - Keep instant search suggestions in a focused workspace control using the same filtered dossiers and phone links as the main views, so search scope and call behavior remain consistent.
+- Store dossier notes in an owner-scoped child table with cascading deletion, a dedicated journal control and atomic backup restoration, so notes stay private and follow their dossier lifecycle.
