@@ -27,7 +27,7 @@ export function RechercheDossiers({ value, onChange, dossiers, onOpen }: {
   }, []);
 
   return (
-    <div ref={racine} className="relative min-w-56 flex-1" onBlur={(e) => {
+    <div ref={racine} className="relative min-w-0 w-full flex-1" onBlur={(e) => {
       if (!e.currentTarget.contains(e.relatedTarget)) setOuvert(false);
     }} onKeyDown={(e) => {
       if (e.key === "Escape") { saisie.current?.focus(); setOuvert(false); e.stopPropagation(); }

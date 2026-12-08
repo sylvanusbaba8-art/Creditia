@@ -165,9 +165,17 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
   }
-  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em; }
+  h1, h2, h3 { font-family: var(--font-display); letter-spacing: 0; }
 }
 
 @utility bg-hero { background-image: var(--gradient-hero); }
 @utility shadow-card { box-shadow: var(--shadow-card); }
 @utility tabular { font-variant-numeric: tabular-nums; font-family: var(--font-sans); }
+
+/* Touch targets and readable inputs without mobile browser auto-zoom. */
+@media (max-width: 639px) {
+  button, [role="menuitem"], [role="combobox"] { min-height: 44px; }
+  button[aria-label], button[role="tab"] { min-width: 44px; }
+  input, textarea, select { font-size: 16px; min-height: 44px; }
+  input[type="file"], input[type="checkbox"], input[type="radio"] { min-height: auto; }
+}

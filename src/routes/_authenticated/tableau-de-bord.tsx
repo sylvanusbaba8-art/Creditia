@@ -2,11 +2,12 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Download, Eraser, LayoutGrid, LogOut, Plus, Printer, Table2, Target, Upload } from "lucide-react";
+import { ChevronDown, Download, Eraser, LayoutGrid, MoreHorizontal, LogOut, Plus, Printer, Table2, Target, Upload } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { BrandLogo } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -52,6 +53,7 @@ function TableauDeBord() {
   const [effacer, setEffacer] = useState<0 | 1 | 2>(0);
   const [restore, setRestore] = useState<ImportResult | null>(null);
   const [progOpen, setProgOpen] = useState(false);
+  const [statsOpen, setStatsOpen] = useState(false);
   const [periode, setPeriode] = useState("3");
   const fileRef = useRef<HTMLInputElement>(null);
   const [profilNom, setProfilNom] = useState<string | null>(null);
@@ -141,15 +143,15 @@ function TableauDeBord() {
   return (
     <div className="bg-hero min-h-screen">
       <header className="no-print sticky top-0 z-30 border-b bg-background">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3">
-          <div className="order-1"><BrandLogo /></div>
-          <div className="order-3 w-full sm:order-2 sm:w-auto">
+        <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-2 sm:flex sm:flex-wrap sm:gap-3 sm:px-4 sm:py-3">
+          <div className="order-1 min-w-0"><BrandLogo /></div>
+          <div className="order-3 col-span-2 min-w-0 w-full sm:order-2 sm:w-auto">
             <Select value={mois} onValueChange={setMois}>
               <SelectTrigger className="w-full sm:w-44" aria-label="Mois"><SelectValue /></SelectTrigger>
               <SelectContent>{moisDispo.map((m) => <SelectItem key={m} value={m}>{libelleMois(m)}</SelectItem>)}</SelectContent>
             </Select>
           </div>
-          <div className="order-2 ml-auto flex items-center gap-2 sm:order-3">
+          <div className="order-2 ml-auto flex shrink-0 items-center gap-2 sm:order-3">
             <span className="hidden max-w-48 truncate text-sm text-muted-foreground md:inline">{profilNom || user.email}</span>
             <ThemeToggle />
             <Button variant="outline" size="sm" aria-label="Déconnexion" onClick={deconnexion}><LogOut /><span className="hidden sm:inline">Déconnexion</span></Button>
@@ -157,56 +159,69 @@ function TableauDeBord() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl space-y-6 px-4 py-6">
+      <main className="mx-auto max-w-7xl space-y-4 px-3 py-4 sm:space-y-6 sm:px-4 sm:py-6">
         <div className="print-only">
           <h1 className="text-2xl font-semibold">creditia — Rapport de {libelleMois(mois)}</h1>
           <p className="text-sm">Édité le {new Date().toLocaleDateString("fr-FR")}</p>
         </div>
 
-        <section className="no-print flex flex-wrap items-center gap-2">
-          <RechercheDossiers key={mois} value={q} onChange={setQ} dossiers={filtres} onOpen={(d) => setEdition({ open: true, d })} />
-          <Button onClick={() => setEdition({ open: true, d: null })}><Plus />Nouveau</Button>
-          <div className="flex rounded-md border p-0.5">
-            <Button size="sm" variant={vue === "kanban" ? "secondary" : "ghost"} onClick={() => setVue("kanban")}><LayoutGrid />Kanban</Button>
-            <Button size="sm" variant={vue === "tableau" ? "secondary" : "ghost"} onClick={() => setVue("tableau")}><Table2 />Tableau</Button>
+        <section className="no-print grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:flex-wrap">
+          <div className="col-span-2 min-w-0 sm:flex-1"><RechercheDossiers key={mois} value={q} onChange={setQ} dossiers={filtres} onOpen={(d) => setEdition({ open: true, d })} /></div>
+          <Button className="col-start-2 row-start-2 px-2 sm:px-4" onClick={() => setEdition({ open: true, d: null })}><Plus />Nouveau</Button>
+          <div className="col-start-1 row-start-2 flex min-w-0 rounded-md border p-0.5">
+            <Button className="min-w-0 flex-1 px-2 sm:flex-none sm:px-3" size="sm" variant={vue === "kanban" ? "secondary" : "ghost"} onClick={() => setVue("kanban")}><LayoutGrid />Kanban</Button>
+            <Button className="min-w-0 flex-1 px-2 sm:flex-none sm:px-3" size="sm" variant={vue === "tableau" ? "secondary" : "ghost"} onClick={() => setVue("tableau")}><Table2 />Tableau</Button>
           </div>
-          <Button size="sm" variant="outline" onClick={sauvegarder}><Download />Sauvegarder</Button>
-          <Button size="sm" variant="outline" onClick={() => fileRef.current?.click()}><Upload />Restaurer</Button>
+          <div className="col-span-2 flex justify-end sm:hidden">
+            <DropdownMenu><DropdownMenuTrigger asChild><Button variant="outline" size="icon" aria-label="Autres actions" title="Autres actions"><MoreHorizontal /></Button></DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onSelect={() => void sauvegarder()}><Download />Sauvegarder</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => fileRef.current?.click()}><Upload />Restaurer</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => window.print()}><Printer />Imprimer</DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="text-destructive" onSelect={() => setEffacer(1)}><Eraser />Effacer</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+          <Button className="hidden sm:inline-flex" size="sm" variant="outline" onClick={sauvegarder}><Download />Sauvegarder</Button>
+          <Button className="hidden sm:inline-flex" size="sm" variant="outline" onClick={() => fileRef.current?.click()}><Upload />Restaurer</Button>
           <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void lireFichier(f); }} />
-          <Button size="sm" variant="outline" onClick={() => window.print()}><Printer />Imprimer</Button>
-          <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setEffacer(1)}><Eraser />Effacer</Button>
+          <Button className="hidden sm:inline-flex" size="sm" variant="outline" onClick={() => window.print()}><Printer />Imprimer</Button>
+          <Button size="sm" variant="ghost" className="hidden text-destructive sm:inline-flex" onClick={() => setEffacer(1)}><Eraser />Effacer</Button>
         </section>
 
-        <section className="grid gap-4 md:grid-cols-4">
+        <section className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
           <Kpi label="Dossiers suivis" value={String(cr.nombre)} />
           <Kpi label="Montants demandés" value={formatFCFA(cr.totalDemande)} />
           <Kpi label="Dossiers reportés" value={String(cr.reportes)} />
-          <div className="rounded-2xl border bg-card p-4 shadow-card">
+          <div className="col-span-2 min-w-0 rounded-2xl border bg-card p-3 shadow-card sm:p-4 lg:col-span-1">
             <div className="flex items-center justify-between">
-              <p className="text-xs uppercase tracking-wider text-muted-foreground">Objectif de décaissement</p>
-              <Target className="size-4 text-success" />
+              <p className="text-xs uppercase text-muted-foreground">Objectif de décaissement</p>
+              <Target className="size-4 shrink-0 text-success" />
             </div>
-            <p className="tabular mt-1 font-display text-lg font-semibold">{formatFCFA(decaisse)} <span className="text-sm font-normal text-muted-foreground">/ {objectif ? formatFCFA(objectif) : "non défini"}</span></p>
+            <p className="tabular mt-1 break-words font-display text-lg font-semibold">{formatFCFA(decaisse)} <span className="text-sm font-normal text-muted-foreground">/ {objectif ? formatFCFA(objectif) : "non défini"}</span></p>
             <Progress value={Math.min(100, pct)} className="mt-2" />
-            <div className="mt-2 flex items-center justify-between gap-2">
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
               <span className="tabular font-display text-sm font-semibold text-success">{pct.toFixed(1)} %</span>
-              <Button size="sm" variant="link" className="no-print h-auto p-0" onClick={() => setProgOpen(true)}>Voir la progression</Button>
+              <Button size="sm" variant="link" className="no-print h-auto max-w-full whitespace-normal p-0 text-left" onClick={() => setProgOpen(true)}>Voir la progression</Button>
             </div>
             <form className="no-print mt-2 flex gap-2" key={mois + objectif} onSubmit={(e) => { e.preventDefault(); void enregistrerObjectif(String(new FormData(e.currentTarget).get("obj"))); }}>
-              <Input name="obj" type="number" min={1} inputMode="numeric" defaultValue={objectif || ""} placeholder="Objectif FCFA" className="h-8" aria-label="Objectif du mois" />
+              <Input name="obj" type="number" min={1} inputMode="numeric" defaultValue={objectif || ""} placeholder="Objectif FCFA" className="h-8 min-w-0" aria-label="Objectif du mois" />
               <Button size="sm" type="submit">OK</Button>
             </form>
           </div>
         </section>
 
-        <section className="rounded-2xl border bg-card p-4 shadow-card">
+        <section className="min-w-0 border-y border-border py-3 sm:py-4">
+          <Button variant="ghost" className="mb-1 w-full justify-between px-0 sm:hidden" aria-expanded={statsOpen} aria-controls="statistiques-mobiles" onClick={() => setStatsOpen(!statsOpen)}>Statistiques par statut<ChevronDown className={cn("transition-transform", statsOpen && "rotate-180")} /></Button>
+          <div id="statistiques-mobiles" className={cn(statsOpen ? "block" : "hidden", "sm:block")}>
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-lg font-semibold">Statistiques par statut</h2>
+            <h2 className="hidden text-lg font-semibold sm:block">Statistiques par statut</h2>
             <p className="tabular text-sm text-muted-foreground">Total demandé {formatFCFA(stats.totalDemande)} · Total validé {formatFCFA(stats.totalValide)}</p>
           </div>
-          <div className="grid gap-2 sm:grid-cols-5">
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
             {stats.lignes.map((l) => (
-              <div key={l.statut} className="rounded-xl bg-muted/50 p-3">
+              <div key={l.statut} className="min-w-0 rounded-xl bg-muted/50 p-3">
                 <div className="flex items-center gap-2"><span className={cn("size-2 rounded-full", tone(l.statut))} /><p className="text-xs text-muted-foreground">{l.statut}</p></div>
                 <p className="mt-1 font-display text-2xl font-semibold">{l.nombre}</p>
                 <p className="tabular text-xs">{formatFCFA(l.montant)}</p>
@@ -214,9 +229,10 @@ function TableauDeBord() {
               </div>
             ))}
           </div>
+          </div>
         </section>
 
-        <section className="no-print">{vue === "kanban" ? <Kanban dossiers={filtres} a={actions} /> : <Tableau dossiers={filtres} a={actions} />}</section>
+        <section className="no-print min-w-0">{vue === "kanban" ? <Kanban dossiers={filtres} a={actions} /> : <Tableau dossiers={filtres} a={actions} />}</section>
         <section className="print-only"><Tableau dossiers={filtres} actions={false} /></section>
       </main>
 
@@ -284,9 +300,9 @@ function TableauDeBord() {
 
 function Kpi({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border bg-card p-4 shadow-card">
-      <p className="text-xs uppercase tracking-wider text-muted-foreground">{label}</p>
-      <p className="tabular mt-2 font-display text-2xl font-semibold">{value}</p>
+    <div className="min-w-0 rounded-2xl border bg-card p-3 shadow-card sm:p-4">
+      <p className="text-xs uppercase text-muted-foreground">{label}</p>
+      <p className="tabular mt-2 break-words font-display text-lg font-semibold sm:text-2xl">{value}</p>
     </div>
   );
 }

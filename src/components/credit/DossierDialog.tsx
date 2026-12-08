@@ -43,7 +43,7 @@ export function DossierDialog({ open, onOpenChange, initial, onSave, auteur = ""
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain">
         <DialogHeader>
           <DialogTitle>{initial ? "Modifier le dossier" : "Nouveau dossier"}</DialogTitle>
           <DialogDescription>{initial ? "Le mois de suivi reste inchangé." : "Le dossier sera ajouté au mois en cours."}</DialogDescription>

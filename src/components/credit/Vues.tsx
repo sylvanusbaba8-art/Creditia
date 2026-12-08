@@ -26,7 +26,7 @@ export function LienTelephone({ d, compact = false }: { d: Dossier; compact?: bo
       href={lienAppel(numero)}
       aria-label={`Appeler ${d.prenom} ${d.nom} au ${numero}`}
       className={cn(
-        "inline-flex max-w-full items-center gap-1.5 underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "inline-flex min-h-11 max-w-full items-center sm:min-h-0 gap-1.5 underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         compact && "text-xs text-muted-foreground",
       )}
     >
@@ -40,7 +40,7 @@ export function LienTelephone({ d, compact = false }: { d: Dossier; compact?: bo
 
 function BoutonsActions({ d, a }: { d: Dossier; a: Actions }) {
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex flex-wrap items-center gap-1">
       <Button size="icon" variant="ghost" aria-label={`Modifier ${d.prenom} ${d.nom}`} onClick={() => a.onEdit(d)}><Pencil /></Button>
       <Button size="icon" variant="ghost" aria-label={`Supprimer ${d.prenom} ${d.nom}`} onClick={() => a.onDelete(d)}><Trash2 /></Button>
       {peutReporter(d) && (
@@ -59,12 +59,12 @@ function Carte({ d, a }: { d: Dossier; a: Actions }) {
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="truncate font-medium">{d.prenom} {d.nom}</p>
+          <p className="break-words font-medium">{d.prenom} {d.nom}</p>
           <LienTelephone d={d} compact />
         </div>
         {d.est_reporte && <Badge variant="secondary">Reporté</Badge>}
       </div>
-      <p className="text-sm text-muted-foreground">{d.objet}</p>
+      <p className="break-words text-sm text-muted-foreground">{d.objet}</p>
       <p className={cn("tabular font-display text-sm font-semibold", STATUTS_VALIDES.includes(d.statut) && "text-success")}>{formatFCFA(montantPertinent(d))}</p>
       <Select value={d.statut} onValueChange={(s) => a.onMove(d, s)}>
         <SelectTrigger className="h-8 text-xs" aria-label="Déplacer vers"><SelectValue /></SelectTrigger>
@@ -85,12 +85,12 @@ export function Kanban({ dossiers, a }: { dossiers: Dossier[]; a: Actions }) {
   };
   return (
     <div>
-      <div className="mb-3 flex gap-2 overflow-x-auto pb-1 lg:hidden" role="tablist">
+      <div className="mb-3 flex max-w-full gap-2 overflow-x-auto overscroll-x-contain pb-1 lg:hidden" role="tablist">
         {STATUTS.map((s) => (
-          <button key={s} role="tab" aria-selected={onglet === s} onClick={() => setOnglet(s)}
-            className={cn("shrink-0 rounded-full border px-3 py-1.5 text-xs", onglet === s ? "border-primary bg-primary text-primary-foreground" : "text-muted-foreground")}>
+          <Button variant="outline" key={s} role="tab" aria-selected={onglet === s} onClick={() => setOnglet(s)}
+            className={cn("min-h-11 shrink-0 rounded-md border px-3 py-1.5 text-xs", onglet === s ? "border-primary bg-primary text-primary-foreground" : "text-muted-foreground")}>
             {s} ({dossiers.filter((d) => d.statut === s).length})
-          </button>
+          </Button>
         ))}
       </div>
       <div className="grid gap-3 lg:grid-cols-5">
@@ -118,7 +118,29 @@ export function Kanban({ dossiers, a }: { dossiers: Dossier[]; a: Actions }) {
 
 export function Tableau({ dossiers, a, actions = true }: { dossiers: Dossier[]; a?: Actions; actions?: boolean }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border bg-card">
+    <>
+      {actions && <div className="space-y-3 md:hidden">
+        {dossiers.map((d) => (
+          <article key={d.id} className="min-w-0 space-y-3 rounded-xl border bg-card p-3 shadow-card">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
+              <p className="min-w-0 break-words font-semibold">{d.prenom} {d.nom}</p>
+              {d.est_reporte && <Badge variant="secondary">Reporté</Badge>}
+            </div>
+            <LienTelephone d={d} />
+            <p className="break-words text-sm text-muted-foreground">{d.objet}</p>
+            <dl className="grid grid-cols-2 gap-3 text-sm">
+              <div className="min-w-0"><dt className="text-xs text-muted-foreground">Demandé</dt><dd className="tabular break-words font-semibold">{formatFCFA(d.montant_demande)}</dd></div>
+              <div className="min-w-0"><dt className="text-xs text-muted-foreground">Validé</dt><dd className="tabular break-words font-semibold text-success">{d.montant_valide != null ? formatFCFA(d.montant_valide) : "—"}</dd></div>
+              <div className="col-span-2"><dt className="text-xs text-muted-foreground">Mois</dt><dd>{libelleMois(d.mois_suivi)}</dd></div>
+            </dl>
+            <p className="flex items-center gap-2 text-sm"><span className={cn("size-2 shrink-0 rounded-full", tone(d.statut))} />{d.statut}</p>
+            {a && <BoutonsActions d={d} a={a} />}
+          </article>
+        ))}
+        {!dossiers.length && <p className="py-8 text-center text-sm text-muted-foreground">Aucun dossier pour ce mois.</p>}
+      </div>}
+      <div className={cn("overflow-x-auto rounded-2xl border bg-card", actions && "hidden md:block")}>
+
       <Table>
         <TableHeader>
           <TableRow>
@@ -144,5 +166,6 @@ export function Tableau({ dossiers, a, actions = true }: { dossiers: Dossier[]; 
         </TableBody>
       </Table>
     </div>
+    </>
   );
 }
