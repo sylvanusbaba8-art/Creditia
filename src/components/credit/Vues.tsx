@@ -22,7 +22,7 @@ function estInteraction(cible: EventTarget | null) {
   return cible instanceof Element && !!cible.closest(INTERACTIF);
 }
 
-function BoutonOuvrir({ d, a }: { d: Dossier; a?: Actions }) {
+function BoutonOuvrir({ d, a }: { d: Dossier; a?: Actions | undefined }) {
   const nom = `${d.prenom} ${d.nom}`;
   if (!a) return <p className="break-words font-semibold">{nom}</p>;
   return (
