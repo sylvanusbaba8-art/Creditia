@@ -17,6 +17,22 @@ export type Actions = {
 export const STATUT_TONE = ["bg-status-1", "bg-status-2", "bg-status-3", "bg-status-4", "bg-status-5"];
 export const tone = (s: string) => STATUT_TONE[STATUTS.indexOf(s as (typeof STATUTS)[number])] ?? "bg-muted";
 
+const INTERACTIF = "a, button, select, input, textarea, label, [role='combobox'], [role='listbox']";
+function estInteraction(cible: EventTarget | null) {
+  return cible instanceof Element && !!cible.closest(INTERACTIF);
+}
+
+function BoutonOuvrir({ d, a }: { d: Dossier; a?: Actions }) {
+  const nom = `${d.prenom} ${d.nom}`;
+  if (!a) return <p className="break-words font-semibold">{nom}</p>;
+  return (
+    <button type="button" aria-label={`Ouvrir la fiche de ${nom}`} onClick={() => a.onEdit(d)}
+      className="block w-full break-words text-left font-medium underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      {nom}
+    </button>
+  );
+}
+
 export function LienTelephone({ d, compact = false }: { d: Dossier; compact?: boolean }) {
   return (
     <div className="flex min-w-0 flex-col items-start gap-1">
@@ -55,11 +71,12 @@ function Carte({ d, a }: { d: Dossier; a: Actions }) {
     <article
       draggable
       onDragStart={(e) => e.dataTransfer.setData("text/plain", d.id)}
-      className="cursor-grab space-y-2 rounded-xl border bg-card p-3 shadow-card active:cursor-grabbing"
+      onClick={(e) => { if (estInteraction(e.target)) return; a.onEdit(d); }}
+      className="cursor-pointer space-y-2 rounded-xl border bg-card p-3 shadow-card transition-colors hover:border-primary/60 active:cursor-grabbing"
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="break-words font-medium">{d.prenom} {d.nom}</p>
+          <BoutonOuvrir d={d} a={a} />
           <LienTelephone d={d} compact />
         </div>
         {d.est_reporte && <Badge variant="secondary">Reporté</Badge>}
@@ -121,9 +138,10 @@ export function Tableau({ dossiers, a, actions = true }: { dossiers: Dossier[]; 
     <>
       {actions && <div className="space-y-3 md:hidden">
         {dossiers.map((d) => (
-          <article key={d.id} className="min-w-0 space-y-3 rounded-xl border bg-card p-3 shadow-card">
+          <article key={d.id} onClick={(e) => { if (!a || estInteraction(e.target)) return; a.onEdit(d); }}
+            className="min-w-0 cursor-pointer space-y-3 rounded-xl border bg-card p-3 shadow-card transition-colors hover:border-primary/60">
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
-              <p className="min-w-0 break-words font-semibold">{d.prenom} {d.nom}</p>
+              <BoutonOuvrir d={d} a={a} />
               {d.est_reporte && <Badge variant="secondary">Reporté</Badge>}
             </div>
             <LienTelephone d={d} />

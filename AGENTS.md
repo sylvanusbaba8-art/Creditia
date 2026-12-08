@@ -39,3 +39,4 @@ use the editor.
 - Store dossier notes in an owner-scoped child table with cascading deletion, a dedicated journal control and atomic backup restoration, so notes stay private and follow their dossier lifecycle.
 
 - Render table dossiers as full-detail mobile cards below the tablet breakpoint, retaining the desktop table for print; keep touch sizing shared in global CSS to preserve actions and readability across views.
+- Open a dossier fiche when its card is clicked in any view, ignoring clicks on controls embedded in the card, so the whole card is one target without breaking calls, status changes or actions.
