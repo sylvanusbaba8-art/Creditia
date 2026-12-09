@@ -19,7 +19,7 @@ import { DossierDialog, MontantValideDialog, type DossierForm } from "@/componen
 import { Kanban, Tableau, tone, type Actions } from "@/components/credit/Vues";
 import {
   STATUTS_VALIDES, compteRendu, filtrer, formatFCFA, libelleMois, moisCourant, montantDecaisse, montantValideOk,
-  normaliserImport, progressionPeriode, statsParStatut, type Dossier, type ImportResult,
+  normaliserImport, progressionPeriode, statsParStatut, filtrerParLocalite, localitesDisponibles, normaliserLocalite, type Dossier, type ImportResult,
 } from "@/lib/credit";
 import { cn } from "@/lib/utils";
 
@@ -46,6 +46,7 @@ function TableauDeBord() {
   const navigate = useNavigate();
   const [mois, setMois] = useState(moisCourant());
   const [q, setQ] = useState("");
+  const [localite, setLocalite] = useState("tous");
   const [vue, setVue] = useState<"kanban" | "tableau">("kanban");
   const [edition, setEdition] = useState<{ open: boolean; d: Dossier | null; mode: "consultation" | "edition" }>({ open: false, d: null, mode: "consultation" });
   const [attente, setAttente] = useState<{ d: Dossier; statut: string } | null>(null);
@@ -68,8 +69,12 @@ function TableauDeBord() {
   }, [data]);
 
   const dossiersMois = data.dossiers.filter((d) => d.mois_suivi === mois);
-  const filtres = filtrer(dossiersMois, q);
-  const tracesMois = data.traces.filter((t) => t.mois_quitte === mois);
+  const localites = localitesDisponibles(data.dossiers);
+  const localiteChoisie = localite === "tous" ? "" : localite === "sans" ? null : localite.slice("localite:".length);
+  const dossiersLocalite = filtrerParLocalite(data.dossiers, localiteChoisie);
+  const filtres = filtrer(dossiersLocalite.filter((d) => d.mois_suivi === mois), q);
+  const idsLocalite = new Set(dossiersLocalite.map((d) => d.id));
+  const tracesMois = data.traces.filter((t) => t.mois_quitte === mois && (localite === "tous" || idsLocalite.has(t.dossier_id)));
   const cr = compteRendu(dossiersMois);
   const stats = statsParStatut(filtres, tracesMois);
   const objectif = data.objectifs.find((o) => o.mois === mois)?.montant_objectif ?? 0;
@@ -190,6 +195,18 @@ function TableauDeBord() {
           <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void lireFichier(f); }} />
           <Button className="hidden sm:inline-flex" size="sm" variant="outline" onClick={() => window.print()}><Printer />Imprimer</Button>
           <Button size="sm" variant="ghost" className="hidden text-destructive sm:inline-flex" onClick={() => setEffacer(1)}><Eraser />Effacer</Button>
+        </section>
+
+        <section className="no-print space-y-1.5">
+          <label htmlFor="filtre-localite" className="text-sm font-medium">Quartier ou village</label>
+          <Select value={localite} onValueChange={setLocalite}>
+            <SelectTrigger id="filtre-localite" className="w-full sm:w-72" aria-label="Filtrer par quartier ou village"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="tous">Tous les quartiers et villages</SelectItem>
+              <SelectItem value="sans">Non renseigné</SelectItem>
+              {localites.map((l) => <SelectItem key={normaliserLocalite(l)} value={`localite:${normaliserLocalite(l)}`}>{l}</SelectItem>)}
+            </SelectContent>
+          </Select>
         </section>
 
         <section className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">

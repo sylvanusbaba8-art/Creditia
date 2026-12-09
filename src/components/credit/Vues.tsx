@@ -83,6 +83,7 @@ function Carte({ d, a }: { d: Dossier; a: Actions }) {
         {d.est_reporte && <Badge variant="secondary">Reporté</Badge>}
       </div>
       <p className="break-words text-sm text-muted-foreground">{d.objet}</p>
+      {d.quartier_village && <p className="break-words text-xs text-muted-foreground">{d.quartier_village}</p>}
       <p className={cn("tabular font-display text-sm font-semibold", STATUTS_VALIDES.includes(d.statut) && "text-success")}>{formatFCFA(montantPertinent(d))}</p>
       <Select value={d.statut} onValueChange={(s) => a.onMove(d, s)}>
         <SelectTrigger className="h-8 text-xs" aria-label="Déplacer vers"><SelectValue /></SelectTrigger>
@@ -148,6 +149,7 @@ export function Tableau({ dossiers, a, actions = true }: { dossiers: Dossier[]; 
             <LienTelephone d={d} />
             <p className="break-words text-sm text-muted-foreground">{d.objet}</p>
             <dl className="grid grid-cols-2 gap-3 text-sm">
+              <div className="col-span-2 min-w-0"><dt className="text-xs text-muted-foreground">Quartier ou village</dt><dd className="break-words">{d.quartier_village || "Non renseigné"}</dd></div>
               <div className="min-w-0"><dt className="text-xs text-muted-foreground">Demandé</dt><dd className="tabular break-words font-semibold">{formatFCFA(d.montant_demande)}</dd></div>
               <div className="min-w-0"><dt className="text-xs text-muted-foreground">Validé</dt><dd className="tabular break-words font-semibold text-success">{d.montant_valide != null ? formatFCFA(d.montant_valide) : "—"}</dd></div>
               <div className="col-span-2"><dt className="text-xs text-muted-foreground">Mois</dt><dd>{libelleMois(d.mois_suivi)}</dd></div>
@@ -163,7 +165,7 @@ export function Tableau({ dossiers, a, actions = true }: { dossiers: Dossier[]; 
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Client</TableHead><TableHead>Téléphone</TableHead><TableHead>Objet</TableHead><TableHead>Mois</TableHead>
+            <TableHead>Client</TableHead><TableHead>Téléphone</TableHead><TableHead>Quartier ou village</TableHead><TableHead>Objet</TableHead><TableHead>Mois</TableHead>
             <TableHead className="text-right">Demandé</TableHead><TableHead className="text-right">Validé</TableHead><TableHead>Statut</TableHead>
             {actions && <TableHead className="no-print">Actions</TableHead>}
           </TableRow>
@@ -173,6 +175,7 @@ export function Tableau({ dossiers, a, actions = true }: { dossiers: Dossier[]; 
             <TableRow key={d.id}>
               <TableCell className="font-medium">{d.prenom} {d.nom} {d.est_reporte && <Badge variant="secondary" className="ml-1">Reporté</Badge>}</TableCell>
               <TableCell><LienTelephone d={d} /></TableCell>
+              <TableCell>{d.quartier_village || "Non renseigné"}</TableCell>
               <TableCell>{d.objet}</TableCell>
               <TableCell>{libelleMois(d.mois_suivi)}</TableCell>
               <TableCell className="tabular text-right">{formatFCFA(d.montant_demande)}</TableCell>
@@ -181,7 +184,7 @@ export function Tableau({ dossiers, a, actions = true }: { dossiers: Dossier[]; 
               {actions && a && <TableCell className="no-print"><BoutonsActions d={d} a={a} /></TableCell>}
             </TableRow>
           ))}
-          {!dossiers.length && <TableRow><TableCell colSpan={8} className="py-8 text-center text-muted-foreground">Aucun dossier pour ce mois.</TableCell></TableRow>}
+          {!dossiers.length && <TableRow><TableCell colSpan={actions ? 9 : 8} className="py-8 text-center text-muted-foreground">Aucun dossier pour ce mois.</TableCell></TableRow>}
         </TableBody>
       </Table>
     </div>

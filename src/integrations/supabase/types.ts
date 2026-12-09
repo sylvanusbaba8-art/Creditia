@@ -25,6 +25,7 @@ export type Database = {
           nom: string
           objet: string
           prenom: string
+          quartier_village: string | null
           statut: string
           telephone: string
           user_id: string
@@ -40,6 +41,7 @@ export type Database = {
           nom: string
           objet: string
           prenom: string
+          quartier_village?: string | null
           statut?: string
           telephone: string
           user_id?: string
@@ -54,6 +56,7 @@ export type Database = {
           nom?: string
           objet?: string
           prenom?: string
+          quartier_village?: string | null
           statut?: string
           telephone?: string
           user_id?: string

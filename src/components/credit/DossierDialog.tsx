@@ -9,7 +9,7 @@ import { STATUTS, STATUTS_VALIDES, montantValideOk, extraireTelephones, joindreT
 import { NotesDossier } from "@/components/credit/NotesDossier";
 import { LienTelephone } from "@/components/credit/Vues";
 
-export type DossierForm = Pick<Dossier, "nom" | "prenom" | "telephone" | "objet" | "montant_demande" | "montant_valide" | "statut">;
+export type DossierForm = Pick<Dossier, "nom" | "prenom" | "telephone" | "quartier_village" | "objet" | "montant_demande" | "montant_valide" | "statut">;
 
 export function DossierDialog({ open, onOpenChange, initial, onSave, auteur = "", mode = "consultation", onEdit }: {
   open: boolean; onOpenChange: (o: boolean) => void; initial: Dossier | null; onSave: (f: DossierForm) => Promise<void>; auteur?: string;
@@ -35,7 +35,7 @@ export function DossierDialog({ open, onOpenChange, initial, onSave, auteur = ""
     const valideRaw = s("montant_valide");
     const valide = valideRaw === "" ? null : Number(valideRaw);
     const numeros = telephones.flatMap(extraireTelephones);
-    const form: DossierForm = { nom: s("nom"), prenom: s("prenom"), telephone: joindreTelephones(numeros), objet: s("objet"), montant_demande: demande, montant_valide: valide, statut };
+    const form: DossierForm = { nom: s("nom"), prenom: s("prenom"), telephone: joindreTelephones(numeros), quartier_village: s("quartier_village") || null, objet: s("objet"), montant_demande: demande, montant_valide: valide, statut };
     if (!form.nom || !form.prenom || !form.telephone || !form.objet) return setErr("Nom, prénom, téléphone et objet sont obligatoires.");
     if (form.nom.length > 100 || form.prenom.length > 100 || form.objet.length > 200 || numeros.some((n) => n.length > 30)) return setErr("Un des champs est trop long.");
     if (!(demande > 0)) return setErr("Le montant demandé doit être supérieur à 0.");
@@ -58,6 +58,7 @@ export function DossierDialog({ open, onOpenChange, initial, onSave, auteur = ""
             <dl className="grid min-w-0 grid-cols-2 gap-3 text-sm">
               <Information label="Nom">{initial.nom}</Information>
               <Information label="Prénom">{initial.prenom}</Information>
+              <div className="col-span-2 min-w-0"><dt className="text-muted-foreground">Quartier ou village</dt><dd className="break-words font-medium">{initial.quartier_village || "Non renseigné"}</dd></div>
               <div className="col-span-2 min-w-0"><dt className="text-muted-foreground">Téléphone</dt><dd><LienTelephone d={initial} /></dd></div>
               <div className="col-span-2 min-w-0"><dt className="text-muted-foreground">Objet du crédit</dt><dd className="break-words font-medium">{initial.objet}</dd></div>
               <Information label="Montant demandé">{formatFCFA(initial.montant_demande)}</Information>
@@ -69,6 +70,7 @@ export function DossierDialog({ open, onOpenChange, initial, onSave, auteur = ""
         ) : <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2" key={`form-${initial?.id ?? "new"}`}>
           <Champ id="nom" label="Nom" def={initial?.nom} />
           <Champ id="prenom" label="Prénom" def={initial?.prenom} />
+          <div className="sm:col-span-2"><Champ id="quartier_village" label="Quartier ou village" def={initial?.quartier_village ?? ""} /></div>
           <div className="space-y-2 sm:col-span-2">
             {telephones.map((numero, i) => (
               <div key={i} className="space-y-1.5">

@@ -60,6 +60,7 @@ export function RechercheDossiers({ value, onChange, dossiers, onOpen }: {
                   }}>
                   <span className="w-full break-words font-semibold">{d.prenom} {d.nom}</span>
                   <span className="w-full break-words text-xs text-muted-foreground">{d.objet} · {libelleMois(d.mois_suivi)}</span>
+                  {d.quartier_village && <span className="w-full break-words text-xs text-muted-foreground">{d.quartier_village}</span>}
                   <span className="flex items-center gap-2 text-xs"><span className={cn("size-2 shrink-0 rounded-full", tone(d.statut))} />{d.statut}</span>
                   <span className="tabular text-xs">Demandé : {formatFCFA(d.montant_demande)}</span>
                   {d.montant_valide != null && <span className="tabular text-xs text-success">Validé : {formatFCFA(d.montant_valide)}</span>}

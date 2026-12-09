@@ -17,6 +17,7 @@ export type Dossier = {
   nom: string;
   prenom: string;
   telephone: string;
+  quartier_village?: string | null;
   objet: string;
   montant_demande: number;
   montant_valide: number | null;
@@ -84,8 +85,28 @@ export function filtrer(dossiers: Dossier[], q: string) {
   const s = q.trim().toLowerCase();
   if (!s) return dossiers;
   return dossiers.filter((d) =>
-    [d.nom, d.prenom, d.objet, d.telephone].some((v) => v.toLowerCase().includes(s)),
+    [d.nom, d.prenom, d.objet, d.telephone, d.quartier_village ?? ""].some((v) => v.toLowerCase().includes(s)),
   );
+}
+
+export function normaliserLocalite(localite: string) {
+  return localite.trim().replace(/\s+/g, " ").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+export function localitesDisponibles(dossiers: Dossier[]) {
+  const localites = new Map<string, string>();
+  for (const d of dossiers) {
+    const label = d.quartier_village?.trim().replace(/\s+/g, " ") ?? "";
+    if (label && !localites.has(normaliserLocalite(label))) localites.set(normaliserLocalite(label), label);
+  }
+  return [...localites.values()].sort((a, b) => a.localeCompare(b, "fr"));
+}
+
+export function filtrerParLocalite(dossiers: Dossier[], localite: string | null) {
+  if (localite === "") return dossiers;
+  return dossiers.filter((d) => localite === null
+    ? !d.quartier_village?.trim()
+    : normaliserLocalite(d.quartier_village ?? "") === normaliserLocalite(localite));
 }
 
 export function compteRendu(dossiersMois: Dossier[]) {
@@ -171,6 +192,7 @@ export function normaliserImport(raw: unknown): ImportResult {
       nom: txt(d["nom"]),
       prenom: txt(d["prenom"]),
       telephone: txt(d["telephone"] ?? d["numero"]),
+      quartier_village: txt(d["quartier_village"]) || null,
       objet: txt(d["objet"]),
       montant_demande: Number(num(d["montant_demande"] ?? d["montantDemande"]) ?? NaN),
       montant_valide: num(d["montant_valide"] ?? d["montantValide"]),
