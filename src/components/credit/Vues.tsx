@@ -8,6 +8,7 @@ import { STATUTS, STATUTS_VALIDES, formatFCFA, libelleMois, montantPertinent, pe
 import { cn } from "@/lib/utils";
 
 export type Actions = {
+  onOpen: (d: Dossier) => void;
   onEdit: (d: Dossier) => void;
   onDelete: (d: Dossier) => void;
   onReport: (d: Dossier) => void;
@@ -26,10 +27,10 @@ function BoutonOuvrir({ d, a }: { d: Dossier; a?: Actions | undefined }) {
   const nom = `${d.prenom} ${d.nom}`;
   if (!a) return <p className="break-words font-semibold">{nom}</p>;
   return (
-    <button type="button" aria-label={`Ouvrir la fiche de ${nom}`} onClick={() => a.onEdit(d)}
-      className="block w-full break-words text-left font-medium underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+    <Button type="button" variant="ghost" aria-label={`Ouvrir la fiche de ${nom}`} onClick={() => a.onOpen(d)}
+      className="block h-auto w-full whitespace-normal rounded-none p-0 text-left font-medium underline-offset-4 transition-colors hover:bg-transparent hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
       {nom}
-    </button>
+    </Button>
   );
 }
 
@@ -71,7 +72,7 @@ function Carte({ d, a }: { d: Dossier; a: Actions }) {
     <article
       draggable
       onDragStart={(e) => e.dataTransfer.setData("text/plain", d.id)}
-      onClick={(e) => { if (estInteraction(e.target)) return; a.onEdit(d); }}
+      onClick={(e) => { if (estInteraction(e.target)) return; a.onOpen(d); }}
       className="cursor-pointer space-y-2 rounded-xl border bg-card p-3 shadow-card transition-colors hover:border-primary/60 active:cursor-grabbing"
     >
       <div className="flex items-start justify-between gap-2">
@@ -138,7 +139,7 @@ export function Tableau({ dossiers, a, actions = true }: { dossiers: Dossier[]; 
     <>
       {actions && <div className="space-y-3 md:hidden">
         {dossiers.map((d) => (
-          <article key={d.id} onClick={(e) => { if (!a || estInteraction(e.target)) return; a.onEdit(d); }}
+          <article key={d.id} onClick={(e) => { if (!a || estInteraction(e.target)) return; a.onOpen(d); }}
             className="min-w-0 cursor-pointer space-y-3 rounded-xl border bg-card p-3 shadow-card transition-colors hover:border-primary/60">
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
               <BoutonOuvrir d={d} a={a} />

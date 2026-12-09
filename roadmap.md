@@ -1,4 +1,5 @@
 # Crédit — tâches
+- [x] Consultation des fiches avec notes accessibles, édition uniquement par le crayon et vérification connectée
 - [x] Ouverture de la fiche au clic sur la carte, kanban et carte mobile, vérifié par tests
 - [x] Affichage téléphone : commandes compactes, fiches lisibles, fenêtres et zones tactiles adaptées, vérifications connectées
 - [x] Journal de notes simple par dossier, sauvegarde/restauration et vérification connectée

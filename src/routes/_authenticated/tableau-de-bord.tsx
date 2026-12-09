@@ -47,7 +47,7 @@ function TableauDeBord() {
   const [mois, setMois] = useState(moisCourant());
   const [q, setQ] = useState("");
   const [vue, setVue] = useState<"kanban" | "tableau">("kanban");
-  const [edition, setEdition] = useState<{ open: boolean; d: Dossier | null }>({ open: false, d: null });
+  const [edition, setEdition] = useState<{ open: boolean; d: Dossier | null; mode: "consultation" | "edition" }>({ open: false, d: null, mode: "consultation" });
   const [attente, setAttente] = useState<{ d: Dossier; statut: string } | null>(null);
   const [suppr, setSuppr] = useState<Dossier | null>(null);
   const [effacer, setEffacer] = useState<0 | 1 | 2>(0);
@@ -80,6 +80,7 @@ function TableauDeBord() {
   const err = (e: { message: string } | null) => { if (e) throw new Error(e.message); };
 
   async function enregistrer(f: DossierForm) {
+    if (edition.d && edition.mode !== "edition") return;
     const payload = { ...f, montant_valide: STATUTS_VALIDES.includes(f.statut) ? f.montant_valide : f.montant_valide ?? null };
     if (edition.d) err((await supabase.from("dossiers").update(payload).eq("id", edition.d.id)).error);
     else err((await supabase.from("dossiers").insert({ ...payload, mois_suivi: moisCourant() })).error);
@@ -97,7 +98,8 @@ function TableauDeBord() {
   }
 
   const actions: Actions = {
-    onEdit: (d) => setEdition({ open: true, d }),
+    onOpen: (d) => setEdition({ open: true, d, mode: "consultation" }),
+    onEdit: (d) => setEdition({ open: true, d, mode: "edition" }),
     onDelete: setSuppr,
     onMove: changerStatut,
     onReport: async (d) => {
@@ -166,8 +168,8 @@ function TableauDeBord() {
         </div>
 
         <section className="no-print grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:flex-wrap">
-          <div className="col-span-2 min-w-0 sm:flex-1"><RechercheDossiers key={mois} value={q} onChange={setQ} dossiers={filtres} onOpen={(d) => setEdition({ open: true, d })} /></div>
-          <Button className="col-start-2 row-start-2 px-2 sm:px-4" onClick={() => setEdition({ open: true, d: null })}><Plus />Nouveau</Button>
+          <div className="col-span-2 min-w-0 sm:flex-1"><RechercheDossiers key={mois} value={q} onChange={setQ} dossiers={filtres} onOpen={actions.onOpen} /></div>
+          <Button className="col-start-2 row-start-2 px-2 sm:px-4" onClick={() => setEdition({ open: true, d: null, mode: "edition" })}><Plus />Nouveau</Button>
           <div className="col-start-1 row-start-2 flex min-w-0 rounded-md border p-0.5">
             <Button className="min-w-0 flex-1 px-2 sm:flex-none sm:px-3" size="sm" variant={vue === "kanban" ? "secondary" : "ghost"} onClick={() => setVue("kanban")}><LayoutGrid />Kanban</Button>
             <Button className="min-w-0 flex-1 px-2 sm:flex-none sm:px-3" size="sm" variant={vue === "tableau" ? "secondary" : "ghost"} onClick={() => setVue("tableau")}><Table2 />Tableau</Button>
@@ -236,7 +238,7 @@ function TableauDeBord() {
         <section className="print-only"><Tableau dossiers={filtres} actions={false} /></section>
       </main>
 
-      <DossierDialog open={edition.open} initial={edition.d} auteur={profilNom || user.email || ""} onOpenChange={(o) => setEdition((s) => ({ ...s, open: o }))} onSave={enregistrer} />
+      <DossierDialog open={edition.open} initial={edition.d} mode={edition.mode} onEdit={() => setEdition((s) => ({ ...s, mode: "edition" }))} auteur={profilNom || user.email || ""} onOpenChange={(o) => setEdition((s) => ({ ...s, open: o }))} onSave={enregistrer} />
       <MontantValideDialog dossier={attente?.d ?? null} statut={attente?.statut ?? ""} onCancel={() => setAttente(null)}
         onConfirm={async (v) => { if (attente) { const a = attente; setAttente(null); await changerStatut(a.d, a.statut, v); } }} />
 

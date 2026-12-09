@@ -3,16 +3,19 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogD
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { STATUTS, STATUTS_VALIDES, montantValideOk, extraireTelephones, joindreTelephones, type Dossier } from "@/lib/credit";
+import { STATUTS, STATUTS_VALIDES, montantValideOk, extraireTelephones, joindreTelephones, formatFCFA, libelleMois, type Dossier } from "@/lib/credit";
 import { NotesDossier } from "@/components/credit/NotesDossier";
+import { LienTelephone } from "@/components/credit/Vues";
 
 export type DossierForm = Pick<Dossier, "nom" | "prenom" | "telephone" | "objet" | "montant_demande" | "montant_valide" | "statut">;
 
-export function DossierDialog({ open, onOpenChange, initial, onSave, auteur = "" }: {
+export function DossierDialog({ open, onOpenChange, initial, onSave, auteur = "", mode = "consultation", onEdit }: {
   open: boolean; onOpenChange: (o: boolean) => void; initial: Dossier | null; onSave: (f: DossierForm) => Promise<void>; auteur?: string;
+  mode?: "consultation" | "edition"; onEdit?: () => void;
 }) {
+  const consultation = initial !== null && mode === "consultation";
   const [statut, setStatut] = useState<string>(STATUTS[0]);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -25,6 +28,7 @@ export function DossierDialog({ open, onOpenChange, initial, onSave, auteur = ""
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (consultation) return;
     const f = new FormData(e.currentTarget);
     const s = (k: string) => String(f.get(k) ?? "").trim();
     const demande = Number(s("montant_demande"));
@@ -45,10 +49,24 @@ export function DossierDialog({ open, onOpenChange, initial, onSave, auteur = ""
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain">
         <DialogHeader>
-          <DialogTitle>{initial ? "Modifier le dossier" : "Nouveau dossier"}</DialogTitle>
-          <DialogDescription>{initial ? "Le mois de suivi reste inchangé." : "Le dossier sera ajouté au mois en cours."}</DialogDescription>
+          <DialogTitle>{consultation ? "Fiche du dossier" : initial ? "Modifier le dossier" : "Nouveau dossier"}</DialogTitle>
+          <DialogDescription>{initial ? `${initial.prenom} ${initial.nom} · ${libelleMois(initial.mois_suivi)}` : "Le dossier sera ajouté au mois en cours."}</DialogDescription>
         </DialogHeader>
-        <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2" key={initial?.id ?? "new"}>
+        {consultation && initial ? (
+          <>
+            {onEdit && <div className="flex justify-end"><Button variant="outline" size="icon" aria-label="Modifier le dossier" title="Modifier le dossier" onClick={onEdit}><Pencil /></Button></div>}
+            <dl className="grid min-w-0 grid-cols-2 gap-3 text-sm">
+              <Information label="Nom">{initial.nom}</Information>
+              <Information label="Prénom">{initial.prenom}</Information>
+              <div className="col-span-2 min-w-0"><dt className="text-muted-foreground">Téléphone</dt><dd><LienTelephone d={initial} /></dd></div>
+              <div className="col-span-2 min-w-0"><dt className="text-muted-foreground">Objet du crédit</dt><dd className="break-words font-medium">{initial.objet}</dd></div>
+              <Information label="Montant demandé">{formatFCFA(initial.montant_demande)}</Information>
+              <Information label="Montant validé">{initial.montant_valide !== null ? formatFCFA(initial.montant_valide) : "—"}</Information>
+              <Information label="Statut">{initial.statut}</Information>
+              <Information label="Mois de suivi">{libelleMois(initial.mois_suivi)}</Information>
+            </dl>
+          </>
+        ) : <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2" key={`form-${initial?.id ?? "new"}`}>
           <Champ id="nom" label="Nom" def={initial?.nom} />
           <Champ id="prenom" label="Prénom" def={initial?.prenom} />
           <div className="space-y-2 sm:col-span-2">
@@ -78,11 +96,16 @@ export function DossierDialog({ open, onOpenChange, initial, onSave, auteur = ""
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Annuler</Button>
             <Button type="submit" disabled={busy}>{busy ? "Enregistrement…" : "Enregistrer"}</Button>
           </DialogFooter>
-        </form>
+        </form>}
         {initial && <NotesDossier key={initial.id} dossierId={initial.id} auteur={auteur} />}
+        {consultation && <DialogFooter><Button variant="outline" onClick={() => onOpenChange(false)}>Fermer</Button></DialogFooter>}
       </DialogContent>
     </Dialog>
   );
+}
+
+function Information({ label, children }: { label: string; children: React.ReactNode }) {
+  return <div className="min-w-0"><dt className="text-muted-foreground">{label}</dt><dd className="break-words font-medium">{children}</dd></div>;
 }
 
 function Champ({ id, label, type = "text", def }: { id: string; label: string; type?: string; def?: string | undefined }) {
