@@ -2,19 +2,19 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { ChevronDown, Download, Eraser, LayoutGrid, MoreHorizontal, LogOut, Plus, Printer, Table2, Target, Upload } from "lucide-react";
+import { ChevronDown, Download, Eraser, LayoutGrid, MoreHorizontal, LogOut, Plus, Printer, Settings, Table2, Target, Upload } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { BrandLogo } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { donneesQuery, useRefresh } from "@/components/credit/data";
 import { RechercheDossiers } from "@/components/credit/RechercheDossiers";
+import { ParametresObjectif } from "@/components/credit/ParametresObjectif";
 import { DossierDialog, MontantValideDialog, type DossierForm } from "@/components/credit/DossierDialog";
 import { Kanban, Tableau, tone, type Actions } from "@/components/credit/Vues";
 import {
@@ -54,6 +54,7 @@ function TableauDeBord() {
   const [effacer, setEffacer] = useState<0 | 1 | 2>(0);
   const [restore, setRestore] = useState<ImportResult | null>(null);
   const [progOpen, setProgOpen] = useState(false);
+  const [parametres, setParametres] = useState<{ mois: string; objectif: number } | null>(null);
   const [syntheseOpen, setSyntheseOpen] = useState(false);
   const [periode, setPeriode] = useState("3");
   const fileRef = useRef<HTMLInputElement>(null);
@@ -115,13 +116,12 @@ function TableauDeBord() {
     },
   };
 
-  async function enregistrerObjectif(v: string) {
-    const n = Number(v);
-    if (!(n > 0)) { toast.error("L’objectif doit être supérieur à 0."); return; }
-    const { error } = await supabase.from("objectifs").upsert({ mois, montant_objectif: n, user_id: user.id }, { onConflict: "user_id,mois" });
-    if (error) { toast.error(error.message); return; }
+  async function enregistrerObjectif(moisObjectif: string, montant: number) {
+    const { error } = await supabase.from("objectifs").upsert({ mois: moisObjectif, montant_objectif: montant, user_id: user.id }, { onConflict: "user_id,mois" });
+    if (error) { toast.error(error.message); return false; }
     toast.success("Objectif enregistré");
     await refresh();
+    return true;
   }
 
   async function sauvegarder() {
@@ -162,6 +162,8 @@ function TableauDeBord() {
             <span className="hidden max-w-48 truncate text-sm text-muted-foreground md:inline">{profilNom || user.email}</span>
             <DropdownMenu><DropdownMenuTrigger asChild><Button variant="outline" size="icon" aria-label="Autres actions" title="Autres actions"><MoreHorizontal /></Button></DropdownMenuTrigger>
               <DropdownMenuContent align="end">
+                <DropdownMenuItem onSelect={() => setParametres({ mois, objectif })}><Settings />Paramètres</DropdownMenuItem>
+                <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => void sauvegarder()}><Download />Sauvegarder</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => fileRef.current?.click()}><Upload />Restaurer</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => window.print()}><Printer />Imprimer</DropdownMenuItem>
@@ -225,10 +227,6 @@ function TableauDeBord() {
               <span className="tabular font-display text-sm font-semibold text-success">{pct.toFixed(1)} %</span>
               <Button size="sm" variant="link" className="no-print h-auto max-w-full whitespace-normal p-0 text-left" onClick={() => setProgOpen(true)}>Voir la progression</Button>
             </div>
-            <form className="no-print mt-2 flex gap-2" key={mois + objectif} onSubmit={(e) => { e.preventDefault(); void enregistrerObjectif(String(new FormData(e.currentTarget).get("obj"))); }}>
-              <Input name="obj" type="number" min={1} inputMode="numeric" defaultValue={objectif || ""} placeholder="Objectif FCFA" className="h-8 min-w-0" aria-label="Objectif du mois" />
-              <Button size="sm" type="submit">OK</Button>
-            </form>
           </div>
         </section>
 
@@ -258,6 +256,8 @@ function TableauDeBord() {
       <DossierDialog open={edition.open} initial={edition.d} mode={edition.mode} onEdit={() => setEdition((s) => ({ ...s, mode: "edition" }))} auteur={profilNom || user.email || ""} onOpenChange={(o) => setEdition((s) => ({ ...s, open: o }))} onSave={enregistrer} />
       <MontantValideDialog dossier={attente?.d ?? null} statut={attente?.statut ?? ""} onCancel={() => setAttente(null)}
         onConfirm={async (v) => { if (attente) { const a = attente; setAttente(null); await changerStatut(a.d, a.statut, v); } }} />
+
+      {parametres && <ParametresObjectif mois={parametres.mois} objectif={parametres.objectif} onClose={() => setParametres(null)} onSave={enregistrerObjectif} />}
 
       <Dialog open={progOpen} onOpenChange={setProgOpen}>
         <DialogContent>

@@ -43,3 +43,4 @@ use the editor.
 - Keep locality filtering and name normalization in the credit domain module, and restore the optional locality in the atomic database restore function, so views, search and backups retain the same dossier information.
 
 - Keep dashboard summary visibility behind one initially collapsed control on all screen sizes, preserving summary content for print, so dossier focus does not remove reporting information.
+- Keep monthly objective editing in a dedicated settings dialog that captures the selected month on opening, so the summary remains read-only and saves cannot target another month.
