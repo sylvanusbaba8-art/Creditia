@@ -74,6 +74,7 @@ function TableauDeBord() {
   const localiteChoisie = localite === "tous" ? "" : localite === "sans" ? null : localite.slice("localite:".length);
   const dossiersLocalite = filtrerParLocalite(data.dossiers, localiteChoisie);
   const filtres = filtrer(dossiersLocalite.filter((d) => d.mois_suivi === mois), q);
+  const resultatsRecherche = filtrer(data.dossiers, q);
   const idsLocalite = new Set(dossiersLocalite.map((d) => d.id));
   const tracesMois = data.traces.filter((t) => t.mois_quitte === mois && (localite === "tous" || idsLocalite.has(t.dossier_id)));
   const cr = compteRendu(dossiersMois);
@@ -185,7 +186,7 @@ function TableauDeBord() {
         </div>
 
         <section className="no-print grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:flex-wrap">
-          <div className="col-span-2 min-w-0 sm:flex-1"><RechercheDossiers key={mois} value={q} onChange={setQ} dossiers={filtres} onOpen={actions.onOpen} /></div>
+          <div className="col-span-2 min-w-0 sm:flex-1"><RechercheDossiers key={mois} value={q} onChange={setQ} dossiers={resultatsRecherche} onOpen={(d) => { setMois(d.mois_suivi); setLocalite("tous"); actions.onOpen(d); }} /></div>
           <Button className="col-start-2 row-start-2 px-2 sm:px-4" onClick={() => setEdition({ open: true, d: null, mode: "edition" })}><Plus />Nouveau</Button>
           <div className="col-start-1 row-start-2 flex min-w-0 rounded-md border p-0.5">
             <Button className="min-w-0 flex-1 px-2 sm:flex-none sm:px-3" size="sm" variant={vue === "kanban" ? "secondary" : "ghost"} onClick={() => setVue("kanban")}><LayoutGrid />Kanban</Button>

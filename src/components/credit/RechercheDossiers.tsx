@@ -17,6 +17,7 @@ export function RechercheDossiers({ value, onChange, dossiers, onOpen }: {
   const saisie = useRef<HTMLInputElement>(null);
   const id = useId();
   const visible = ouvert && value.trim().length > 0;
+  const apercus = dossiers.slice(0, 20);
 
   useEffect(() => {
     function fermer(e: PointerEvent) {
@@ -33,7 +34,7 @@ export function RechercheDossiers({ value, onChange, dossiers, onOpen }: {
       if (e.key === "Escape") { saisie.current?.focus(); setOuvert(false); e.stopPropagation(); }
     }}>
       <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-      <Input ref={saisie} className="pl-9 pr-10" placeholder="Rechercher nom, prénom, objet, téléphone…" aria-label="Rechercher un dossier" aria-expanded={visible} aria-controls={visible ? id : undefined}
+      <Input ref={saisie} className="pl-9 pr-10" placeholder="Rechercher un dossier, tous mois confondus…" aria-label="Rechercher un dossier dans tous les mois" aria-expanded={visible} aria-controls={visible ? id : undefined}
         value={value} onFocus={() => setOuvert(true)} onChange={(e) => { onChange(e.target.value); setOuvert(true); }}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown" && value.trim()) {
@@ -45,9 +46,12 @@ export function RechercheDossiers({ value, onChange, dossiers, onOpen }: {
       {value && <Button type="button" variant="ghost" size="icon" className="absolute right-0 top-0" aria-label="Effacer la recherche" title="Effacer la recherche" onClick={() => { onChange(""); setOuvert(false); saisie.current?.focus(); }}><X /></Button>}
       {visible && (
         <div id={id} role="region" aria-label="Résultats de la recherche" className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-card">
-          <p role="status" className="border-b px-3 py-2 text-xs text-muted-foreground">{dossiers.length} dossier{dossiers.length !== 1 ? "s" : ""} trouvé{dossiers.length !== 1 ? "s" : ""}</p>
+          <p role="status" className="border-b px-3 py-2 text-xs text-muted-foreground">
+            {dossiers.length} dossier{dossiers.length !== 1 ? "s" : ""} trouvé{dossiers.length !== 1 ? "s" : ""} · Tous les mois
+            {dossiers.length > apercus.length && ` · ${apercus.length} premiers affichés`}
+          </p>
           <ul className="max-h-[min(22rem,45dvh)] overflow-y-auto overscroll-contain">
-            {dossiers.map((d) => (
+            {apercus.map((d) => (
               <li key={d.id} className="border-b last:border-b-0">
                 <Button type="button" data-resultat variant="ghost" className="h-auto w-full flex-col items-start gap-1 rounded-none px-3 py-3 text-left whitespace-normal" aria-label={`Ouvrir le dossier de ${d.prenom} ${d.nom}`}
                   onClick={() => { setOuvert(false); onOpen(d); }} onKeyDown={(e) => {
@@ -68,7 +72,7 @@ export function RechercheDossiers({ value, onChange, dossiers, onOpen }: {
                 <div className="px-3 pb-3"><LienTelephone d={d} compact /></div>
               </li>
             ))}
-            {!dossiers.length && <li className="px-3 py-5 text-sm text-muted-foreground">Aucun dossier trouvé pour ce mois.</li>}
+            {!dossiers.length && <li className="px-3 py-5 text-sm text-muted-foreground">Aucun dossier trouvé dans les mois enregistrés.</li>}
           </ul>
         </div>
       )}

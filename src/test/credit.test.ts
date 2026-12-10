@@ -19,6 +19,10 @@ describe("règles de crédit", () => {
     const telephone = joindreTelephones(["07 12 34 56 78", "01 23 45 67 89"]);
     expect(normaliserImport([{ ...base, telephone }]).dossiers[0]?.telephone).toBe(telephone);
   });
+  it("recherche sans restreindre les dossiers au mois affiché", () => {
+    const ancien = { ...base, id: "2", mois_suivi: "2025-03" };
+    expect(filtrer([base, ancien], "Koffi").map((d) => d.mois_suivi)).toEqual(["2026-10", "2025-03"]);
+  });
   it("formate en FCFA sans décimales", () => {
     expect(formatFCFA(1500000.6).replace(/\s/g, " ")).toBe("1 500 001 FCFA");
   });
