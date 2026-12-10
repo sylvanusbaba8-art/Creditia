@@ -41,3 +41,5 @@ use the editor.
 - Render table dossiers as full-detail mobile cards below the tablet breakpoint, retaining the desktop table for print; keep touch sizing shared in global CSS to preserve actions and readability across views.
 - Separate dossier consultation from editing: cards and search open read-only details with the independent notes journal; only pencil actions open the editable form, so viewing cannot accidentally change dossier fields.
 - Keep locality filtering and name normalization in the credit domain module, and restore the optional locality in the atomic database restore function, so views, search and backups retain the same dossier information.
+
+- Keep dashboard summary visibility behind one initially collapsed control on all screen sizes, preserving summary content for print, so dossier focus does not remove reporting information.

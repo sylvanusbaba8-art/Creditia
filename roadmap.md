@@ -1,4 +1,5 @@
 # Crédit — tâches
+- [x] Option C : synthèse masquée à l’ouverture, bouton unique et menu d’actions dans l’en-tête ; vérifié en session connectée sur téléphone et ordinateur
 - [ ] Quartier ou village dans les fiches, filtre de localité et conservation dans les sauvegardes
 - [x] Consultation des fiches avec notes accessibles, édition uniquement par le crayon et vérification connectée
 - [x] Ouverture de la fiche au clic sur la carte, kanban et carte mobile, vérifié par tests

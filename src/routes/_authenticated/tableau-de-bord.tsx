@@ -54,7 +54,7 @@ function TableauDeBord() {
   const [effacer, setEffacer] = useState<0 | 1 | 2>(0);
   const [restore, setRestore] = useState<ImportResult | null>(null);
   const [progOpen, setProgOpen] = useState(false);
-  const [statsOpen, setStatsOpen] = useState(false);
+  const [syntheseOpen, setSyntheseOpen] = useState(false);
   const [periode, setPeriode] = useState("3");
   const fileRef = useRef<HTMLInputElement>(null);
   const [profilNom, setProfilNom] = useState<string | null>(null);
@@ -158,15 +158,25 @@ function TableauDeBord() {
               <SelectContent>{moisDispo.map((m) => <SelectItem key={m} value={m}>{libelleMois(m)}</SelectItem>)}</SelectContent>
             </Select>
           </div>
-          <div className="order-2 ml-auto flex shrink-0 items-center gap-2 sm:order-3">
+          <div className="order-2 ml-auto flex shrink-0 items-center gap-1 sm:order-3 sm:gap-2">
             <span className="hidden max-w-48 truncate text-sm text-muted-foreground md:inline">{profilNom || user.email}</span>
+            <DropdownMenu><DropdownMenuTrigger asChild><Button variant="outline" size="icon" aria-label="Autres actions" title="Autres actions"><MoreHorizontal /></Button></DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onSelect={() => void sauvegarder()}><Download />Sauvegarder</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => fileRef.current?.click()}><Upload />Restaurer</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => window.print()}><Printer />Imprimer</DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="text-destructive" onSelect={() => setEffacer(1)}><Eraser />Effacer</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <ThemeToggle />
             <Button variant="outline" size="sm" aria-label="Déconnexion" onClick={deconnexion}><LogOut /><span className="hidden sm:inline">Déconnexion</span></Button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl space-y-4 px-3 py-4 sm:space-y-6 sm:px-4 sm:py-6">
+      <main className="mx-auto max-w-7xl space-y-3 px-3 py-3 sm:space-y-4 sm:px-4 sm:py-4">
+        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void lireFichier(f); }} />
         <div className="print-only">
           <h1 className="text-2xl font-semibold">creditia — Rapport de {libelleMois(mois)}</h1>
           <p className="text-sm">Édité le {new Date().toLocaleDateString("fr-FR")}</p>
@@ -179,22 +189,7 @@ function TableauDeBord() {
             <Button className="min-w-0 flex-1 px-2 sm:flex-none sm:px-3" size="sm" variant={vue === "kanban" ? "secondary" : "ghost"} onClick={() => setVue("kanban")}><LayoutGrid />Kanban</Button>
             <Button className="min-w-0 flex-1 px-2 sm:flex-none sm:px-3" size="sm" variant={vue === "tableau" ? "secondary" : "ghost"} onClick={() => setVue("tableau")}><Table2 />Tableau</Button>
           </div>
-          <div className="col-span-2 flex justify-end sm:hidden">
-            <DropdownMenu><DropdownMenuTrigger asChild><Button variant="outline" size="icon" aria-label="Autres actions" title="Autres actions"><MoreHorizontal /></Button></DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onSelect={() => void sauvegarder()}><Download />Sauvegarder</DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => fileRef.current?.click()}><Upload />Restaurer</DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => window.print()}><Printer />Imprimer</DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem className="text-destructive" onSelect={() => setEffacer(1)}><Eraser />Effacer</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-          <Button className="hidden sm:inline-flex" size="sm" variant="outline" onClick={sauvegarder}><Download />Sauvegarder</Button>
-          <Button className="hidden sm:inline-flex" size="sm" variant="outline" onClick={() => fileRef.current?.click()}><Upload />Restaurer</Button>
-          <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void lireFichier(f); }} />
-          <Button className="hidden sm:inline-flex" size="sm" variant="outline" onClick={() => window.print()}><Printer />Imprimer</Button>
-          <Button size="sm" variant="ghost" className="hidden text-destructive sm:inline-flex" onClick={() => setEffacer(1)}><Eraser />Effacer</Button>
+
         </section>
 
         <section className="no-print space-y-1.5">
@@ -209,6 +204,12 @@ function TableauDeBord() {
           </Select>
         </section>
 
+        <Button variant="outline" className="no-print w-full justify-between gap-2" aria-expanded={syntheseOpen} aria-controls="synthese-chiffree" onClick={() => setSyntheseOpen((open) => !open)}>
+          <span className="min-w-0 whitespace-normal text-left">{syntheseOpen ? "Masquer la synthèse chiffrée" : "Afficher la synthèse chiffrée"}</span>
+          <ChevronDown className={cn("shrink-0 transition-transform motion-reduce:transition-none", syntheseOpen && "rotate-180")} />
+        </Button>
+
+        <div id="synthese-chiffree" className={cn(syntheseOpen ? "space-y-4" : "hidden", "print:block")}>
         <section className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
           <Kpi label="Dossiers suivis" value={String(cr.nombre)} />
           <Kpi label="Montants demandés" value={formatFCFA(cr.totalDemande)} />
@@ -232,10 +233,9 @@ function TableauDeBord() {
         </section>
 
         <section className="min-w-0 border-y border-border py-3 sm:py-4">
-          <Button variant="ghost" className="mb-1 w-full justify-between px-0 sm:hidden" aria-expanded={statsOpen} aria-controls="statistiques-mobiles" onClick={() => setStatsOpen(!statsOpen)}>Statistiques par statut<ChevronDown className={cn("transition-transform", statsOpen && "rotate-180")} /></Button>
-          <div id="statistiques-mobiles" className={cn(statsOpen ? "block" : "hidden", "sm:block")}>
+
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="hidden text-lg font-semibold sm:block">Statistiques par statut</h2>
+            <h2 className="text-lg font-semibold">Statistiques par statut</h2>
             <p className="tabular text-sm text-muted-foreground">Total demandé {formatFCFA(stats.totalDemande)} · Total validé {formatFCFA(stats.totalValide)}</p>
           </div>
           <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
@@ -248,8 +248,8 @@ function TableauDeBord() {
               </div>
             ))}
           </div>
-          </div>
         </section>
+        </div>
 
         <section className="no-print min-w-0">{vue === "kanban" ? <Kanban dossiers={filtres} a={actions} /> : <Tableau dossiers={filtres} a={actions} />}</section>
         <section className="print-only"><Tableau dossiers={filtres} actions={false} /></section>
