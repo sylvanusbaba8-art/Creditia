@@ -89,8 +89,8 @@ function TableauDeBord() {
   async function enregistrer(f: DossierForm) {
     if (edition.d && edition.mode !== "edition") return;
     const payload = { ...f, montant_valide: STATUTS_VALIDES.includes(f.statut) ? f.montant_valide : f.montant_valide ?? null };
-    if (edition.d) err((await supabase.from("dossiers").update(payload).eq("id", edition.d.id)).error);
-    else err((await supabase.from("dossiers").insert({ ...payload, mois_suivi: moisCourant() })).error);
+    const { cautions = [], ...dossier } = payload;
+    err((await supabase.rpc("enregistrer_dossier_contacts", { p_dossier: { ...dossier, mois_suivi: moisCourant() }, p_cautions: cautions, ...(edition.d ? { p_id: edition.d.id } : {}) })).error);
     toast.success(edition.d ? "Dossier modifié" : "Dossier ajouté au mois en cours");
     await refresh();
   }
@@ -126,7 +126,7 @@ function TableauDeBord() {
   }
 
   async function sauvegarder() {
-    const { data: notes, error } = await supabase.from("notes_dossiers").select("id,dossier_id,auteur,contenu,created_at").order("created_at");
+    const { data: notes, error } = await supabase.from("notes_dossiers").select("id,dossier_id,auteur,contenu,created_at,audio_base64,audio_type").order("created_at");
     if (error) { toast.error("Sauvegarde impossible : " + error.message); return; }
     const blob = new Blob([JSON.stringify({ dossiers: data.dossiers, traces_reports: data.traces, objectifs: data.objectifs, notes_dossiers: notes }, null, 2)], { type: "application/json" });
     const a = document.createElement("a");

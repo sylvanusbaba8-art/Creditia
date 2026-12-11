@@ -6,7 +6,7 @@ export const donneesQuery = queryOptions({
   queryKey: ["donnees"],
   queryFn: async () => {
     const [d, t, o] = await Promise.all([
-      supabase.from("dossiers").select("*").order("created_at", { ascending: false }).range(0, 4999),
+      supabase.from("dossiers").select("*,cautions(id,nom,prenom,telephone)").order("created_at", { ascending: false }).range(0, 4999),
       supabase.from("traces_reports").select("*").order("created_at", { ascending: false }).range(0, 4999),
       supabase.from("objectifs").select("*").order("mois").range(0, 999),
     ]);

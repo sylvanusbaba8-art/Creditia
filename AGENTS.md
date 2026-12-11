@@ -44,3 +44,5 @@ use the editor.
 
 - Keep dashboard summary visibility behind one initially collapsed control on all screen sizes, preserving summary content for print, so dossier focus does not remove reporting information.
 - Keep monthly objective editing in a dedicated settings dialog that captures the selected month on opening, so the summary remains read-only and saves cannot target another month.
+- Keep emergency contacts on dossiers and guarantors in an owner-scoped child table; save both atomically and include nested guarantors in restores to prevent partial contact updates.
+- Store bounded voice recordings on private journal rows and include their bytes and MIME types in atomic backups; use a dedicated browser-only recorder control to release microphone tracks on stop or unmount.

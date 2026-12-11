@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      cautions: {
+        Row: {
+          dossier_id: string
+          id: string
+          nom: string
+          prenom: string
+          telephone: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          dossier_id: string
+          id?: string
+          nom: string
+          prenom: string
+          telephone: string
+          user_id?: string
+        }
+        Update: {
+          dossier_id?: string
+          id?: string
+          nom?: string
+          prenom?: string
+          telephone?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cautions_dossier_id_user_id_fkey"
+            columns: ["dossier_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "dossiers"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
       dossiers: {
         Row: {
           created_at: string
@@ -28,6 +64,9 @@ export type Database = {
           quartier_village: string | null
           statut: string
           telephone: string
+          urgence_nom: string | null
+          urgence_prenom: string | null
+          urgence_telephone: string | null
           user_id: string
         }
         ComputedFields: never
@@ -44,6 +83,9 @@ export type Database = {
           quartier_village?: string | null
           statut?: string
           telephone: string
+          urgence_nom?: string | null
+          urgence_prenom?: string | null
+          urgence_telephone?: string | null
           user_id?: string
         }
         Update: {
@@ -59,6 +101,9 @@ export type Database = {
           quartier_village?: string | null
           statut?: string
           telephone?: string
+          urgence_nom?: string | null
+          urgence_prenom?: string | null
+          urgence_telephone?: string | null
           user_id?: string
         }
         Relationships: [
@@ -73,6 +118,8 @@ export type Database = {
       }
       notes_dossiers: {
         Row: {
+          audio_base64: string | null
+          audio_type: string | null
           auteur: string
           contenu: string
           created_at: string
@@ -82,6 +129,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          audio_base64?: string | null
+          audio_type?: string | null
           auteur?: string
           contenu: string
           created_at?: string
@@ -90,6 +139,8 @@ export type Database = {
           user_id?: string
         }
         Update: {
+          audio_base64?: string | null
+          audio_type?: string | null
           auteur?: string
           contenu?: string
           created_at?: string
@@ -198,6 +249,10 @@ export type Database = {
     }
     Functions: {
       effacer_donnees: { Args: Record<PropertyKey, never>; Returns: undefined }
+      enregistrer_dossier_contacts: {
+        Args: { p_cautions: Json; p_dossier: Json; p_id?: string }
+        Returns: string
+      }
       reporter_dossier: { Args: { p_id: string }; Returns: undefined }
       restaurer_donnees: {
         Args: { p_dossiers: Json; p_objectifs: Json; p_traces: Json }

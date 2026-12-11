@@ -1,4 +1,5 @@
 import { normaliserNotes, type NoteDossier } from "@/lib/notes";
+import { normaliserCautions, normaliserContact, type Caution } from "@/lib/contacts";
 
 export const STATUTS = [
   "En attente de montage",
@@ -18,6 +19,10 @@ export type Dossier = {
   prenom: string;
   telephone: string;
   quartier_village?: string | null;
+  urgence_nom?: string | null;
+  urgence_prenom?: string | null;
+  urgence_telephone?: string | null;
+  cautions?: Caution[];
   objet: string;
   montant_demande: number;
   montant_valide: number | null;
@@ -193,6 +198,10 @@ export function normaliserImport(raw: unknown): ImportResult {
       prenom: txt(d["prenom"]),
       telephone: txt(d["telephone"] ?? d["numero"]),
       quartier_village: txt(d["quartier_village"]) || null,
+      urgence_nom: txt(d["urgence_nom"]) || null,
+      urgence_prenom: txt(d["urgence_prenom"]) || null,
+      urgence_telephone: txt(d["urgence_telephone"]) || null,
+      cautions: normaliserCautions(d["cautions"]),
       objet: txt(d["objet"]),
       montant_demande: Number(num(d["montant_demande"] ?? d["montantDemande"]) ?? NaN),
       montant_valide: num(d["montant_valide"] ?? d["montantValide"]),
@@ -201,6 +210,10 @@ export function normaliserImport(raw: unknown): ImportResult {
       est_reporte: Boolean(d["est_reporte"]) || (!!orig && !!mois && orig !== mois),
     };
     if (!out.nom || !out.prenom || !out.telephone || !out.objet) throw new Error(`${ligne} : nom, prénom, téléphone et objet sont obligatoires.`);
+    if (out.urgence_nom || out.urgence_prenom || out.urgence_telephone) {
+      const contact = normaliserContact({ nom: out.urgence_nom ?? "", prenom: out.urgence_prenom ?? "", telephone: out.urgence_telephone ?? "" });
+      out.urgence_nom = contact.nom; out.urgence_prenom = contact.prenom; out.urgence_telephone = contact.telephone;
+    }
     if (!(out.montant_demande > 0)) throw new Error(`${ligne} : le montant demandé doit être supérieur à 0.`);
     if (!statut) throw new Error(`${ligne} : statut inconnu « ${txt(d["statut"])} ».`);
     if (!/^\d{4}-\d{2}$/.test(mois)) throw new Error(`${ligne} : mois de suivi invalide (format AAAA-MM attendu).`);

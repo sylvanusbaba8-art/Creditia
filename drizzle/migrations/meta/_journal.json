@@ -36,6 +36,20 @@
       "when": 1796807434752,
       "tag": "0004_quartier_village_dossiers",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796971800111,
+      "tag": "0005_contacts_et_notes_vocales",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796971868523,
+      "tag": "0006_index_cautions_proprietaire",
+      "breakpoints": true
     }
   ]
 }

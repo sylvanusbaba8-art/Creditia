@@ -8,8 +8,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { STATUTS, STATUTS_VALIDES, montantValideOk, extraireTelephones, joindreTelephones, formatFCFA, libelleMois, type Dossier } from "@/lib/credit";
 import { NotesDossier } from "@/components/credit/NotesDossier";
 import { LienTelephone } from "@/components/credit/Vues";
+import { ContactFields, ContactDetails } from "@/components/credit/ContactFields";
+import { normaliserContact, normaliserCautions, type Contact, type Caution } from "@/lib/contacts";
 
-export type DossierForm = Pick<Dossier, "nom" | "prenom" | "telephone" | "quartier_village" | "objet" | "montant_demande" | "montant_valide" | "statut">;
+export type DossierForm = Pick<Dossier, "nom" | "prenom" | "telephone" | "quartier_village" | "objet" | "montant_demande" | "montant_valide" | "statut" | "urgence_nom" | "urgence_prenom" | "urgence_telephone" | "cautions">;
 
 export function DossierDialog({ open, onOpenChange, initial, onSave, auteur = "", mode = "consultation", onEdit }: {
   open: boolean; onOpenChange: (o: boolean) => void; initial: Dossier | null; onSave: (f: DossierForm) => Promise<void>; auteur?: string;
@@ -20,10 +22,14 @@ export function DossierDialog({ open, onOpenChange, initial, onSave, auteur = ""
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [telephones, setTelephones] = useState<string[]>([""]);
+  const [urgence, setUrgence] = useState<Contact | null>(null);
+  const [cautions, setCautions] = useState<Caution[]>([]);
   useEffect(() => { if (open) {
     setStatut(initial?.statut ?? STATUTS[0]); setErr(null);
     const numeros = extraireTelephones(initial?.telephone ?? "");
     setTelephones(numeros.length ? numeros : [""]);
+    setUrgence(initial?.urgence_nom || initial?.urgence_prenom || initial?.urgence_telephone ? { nom: initial.urgence_nom ?? "", prenom: initial.urgence_prenom ?? "", telephone: initial.urgence_telephone ?? "" } : null);
+    setCautions(initial?.cautions ?? []);
   } }, [open, initial]);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -36,6 +42,11 @@ export function DossierDialog({ open, onOpenChange, initial, onSave, auteur = ""
     const valide = valideRaw === "" ? null : Number(valideRaw);
     const numeros = telephones.flatMap(extraireTelephones);
     const form: DossierForm = { nom: s("nom"), prenom: s("prenom"), telephone: joindreTelephones(numeros), quartier_village: s("quartier_village") || null, objet: s("objet"), montant_demande: demande, montant_valide: valide, statut };
+    try {
+      const contact = urgence ? normaliserContact(urgence) : null;
+      form.urgence_nom = contact?.nom ?? null; form.urgence_prenom = contact?.prenom ?? null; form.urgence_telephone = contact?.telephone ?? null;
+      form.cautions = normaliserCautions(cautions);
+    } catch (e) { return setErr(e instanceof Error ? e.message : "Coordonnées invalides."); }
     if (!form.nom || !form.prenom || !form.telephone || !form.objet) return setErr("Nom, prénom, téléphone et objet sont obligatoires.");
     if (form.nom.length > 100 || form.prenom.length > 100 || form.objet.length > 200 || numeros.some((n) => n.length > 30)) return setErr("Un des champs est trop long.");
     if (!(demande > 0)) return setErr("Le montant demandé doit être supérieur à 0.");
@@ -66,6 +77,8 @@ export function DossierDialog({ open, onOpenChange, initial, onSave, auteur = ""
               <Information label="Statut">{initial.statut}</Information>
               <Information label="Mois de suivi">{libelleMois(initial.mois_suivi)}</Information>
             </dl>
+            <section className="min-w-0 space-y-2 border-t pt-3" aria-label="Contact d’urgence"><h3 className="font-semibold">Contact d’urgence</h3>{initial.urgence_nom ? <ContactDetails value={{ nom: initial.urgence_nom, prenom: initial.urgence_prenom ?? "", telephone: initial.urgence_telephone ?? "" }} /> : <p className="text-sm text-muted-foreground">Non renseigné</p>}</section>
+            <section className="min-w-0 space-y-3 border-t pt-3" aria-label="Cautions et témoins"><h3 className="font-semibold">Cautions / Témoins ({initial.cautions?.length ?? 0})</h3>{initial.cautions?.length ? initial.cautions.map((c) => <ContactDetails key={c.id} value={c} />) : <p className="text-sm text-muted-foreground">Aucune caution renseignée</p>}</section>
           </>
         ) : <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2" key={`form-${initial?.id ?? "new"}`}>
           <Champ id="nom" label="Nom" def={initial?.nom} />
@@ -93,13 +106,22 @@ export function DossierDialog({ open, onOpenChange, initial, onSave, auteur = ""
             </Select>
           </div>
           {besoinValide && <Champ id="montant_valide" label="Montant validé (FCFA)" type="number" def={initial?.montant_valide?.toString()} />}
+          <section className="min-w-0 space-y-3 border-t pt-3 sm:col-span-2" aria-label="Contact d’urgence">
+            <div className="flex items-center justify-between gap-2"><h3 className="font-semibold">Contact d’urgence</h3>{urgence && <Button type="button" variant="ghost" size="icon" title="Retirer le contact d’urgence" aria-label="Retirer le contact d’urgence" onClick={() => setUrgence(null)}><Trash2 /></Button>}</div>
+            {urgence ? <ContactFields id="urgence" value={urgence} onChange={setUrgence} /> : <Button type="button" variant="outline" size="sm" onClick={() => setUrgence({ nom: "", prenom: "", telephone: "" })}><Plus />Ajouter un contact d’urgence</Button>}
+          </section>
+          <section className="min-w-0 space-y-3 border-t pt-3 sm:col-span-2" aria-label="Cautions et témoins">
+            <h3 className="font-semibold">Cautions / Témoins</h3>
+            {cautions.map((c, i) => <fieldset key={c.id} className="min-w-0 space-y-2 border-b pb-3"><legend className="flex w-full items-center justify-between gap-2 text-sm font-medium">Caution {i + 1}<Button type="button" variant="ghost" size="icon" title={`Retirer la caution ${i + 1}`} aria-label={`Retirer la caution ${i + 1}`} onClick={() => setCautions((cs) => cs.filter((v) => v.id !== c.id))}><Trash2 /></Button></legend><ContactFields id={`caution-${c.id}`} value={c} onChange={(v) => setCautions((cs) => cs.map((old) => old.id === c.id ? { ...old, ...v } : old))} /></fieldset>)}
+            <Button type="button" variant="outline" size="sm" onClick={() => setCautions((cs) => [...cs, { id: crypto.randomUUID(), nom: "", prenom: "", telephone: "" }])}><Plus />Ajouter une caution</Button>
+          </section>
           {err && <p role="alert" className="text-sm text-destructive sm:col-span-2">{err}</p>}
           <DialogFooter className="gap-2 sm:col-span-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Annuler</Button>
             <Button type="submit" disabled={busy}>{busy ? "Enregistrement…" : "Enregistrer"}</Button>
           </DialogFooter>
         </form>}
-        {initial && <NotesDossier key={initial.id} dossierId={initial.id} auteur={auteur} />}
+        {initial && <NotesDossier key={initial.id} dossierId={initial.id} auteur={auteur} cautions={initial.cautions ?? []} />}
         {consultation && <DialogFooter><Button variant="outline" onClick={() => onOpenChange(false)}>Fermer</Button></DialogFooter>}
       </DialogContent>
     </Dialog>

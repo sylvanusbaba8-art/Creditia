@@ -1,4 +1,6 @@
 # Crédit — tâches
+- [ ] Contact d’urgence et cautions multiples, appels directs et sauvegarde/restauration
+- [ ] Notes vocales dans le journal, enregistrement, réécoute et vérification connectée
 - [ ] Recherche globale tous mois et ouverture du dossier dans son mois de suivi
 - [x] Déplacer la saisie de l’objectif dans Autres actions → Paramètres ; sauvegarde et annulation vérifiées en session connectée sur téléphone et ordinateur
 - [x] Option C : synthèse masquée à l’ouverture, bouton unique et menu d’actions dans l’en-tête ; vérifié en session connectée sur téléphone et ordinateur

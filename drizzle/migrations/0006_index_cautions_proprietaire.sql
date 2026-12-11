@@ -1,0 +1,1 @@
+CREATE INDEX cautions_dossier_user_idx ON public.cautions(dossier_id,user_id);
